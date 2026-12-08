@@ -11,20 +11,20 @@
         "test:unit": "vitest run"
     },
     "devDependencies": {
-        "@playwright/test": "^1.65.1",
+        "@playwright/test": "^1.65.2",
         "@tailwindcss/aspect-ratio": "^0.4.2",
         "@tailwindcss/forms": "^0.5.11",
         "@tailwindcss/typography": "^0.5.20",
         "@tailwindcss/vite": "^4.3.5",
-        "@vitejs/plugin-vue": "^6.0.11",
+        "@vitejs/plugin-vue": "^6.1.1",
         "@vue/test-utils": "^2.6.0",
-        "axios": "^1.21.1",
+        "axios": "^1.22.0",
         "jsdom": "^31.0.1",
         "laravel-vite-plugin": "^3.2.1",
         "lodash": "^4.18.1",
         "tailwindcss": "^4.3.5",
-        "vite": "^8.3.8",
-        "vitest": "^5.1.1"
+        "vite": "^8.4.1",
+        "vitest": "^5.1.2"
     },
     "dependencies": {
         "@headlessui/vue": "^1.4.0",
@@ -36,7 +36,7 @@
         "mitt": "^3.0.0",
         "puppeteer": "^25.18.1",
         "scrollbooster": "^4.0.0",
-        "vue": "^3.5.46",
+        "vue": "^3.5.47",
         "vue-drag-resize": "^2.0.3",
         "vue-json-pretty": "^2.2.4",
         "vuedraggable": "^4.0.3",
