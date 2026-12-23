@@ -17,7 +17,7 @@ class ScheduleOneServerTest extends TestCase
     {
         $events = collect(app(Schedule::class)->events())->filter(fn (Event $event) => $event->withoutOverlapping);
 
-        $this->assertCount(5, $events);
+        $this->assertCount(6, $events);
 
         $events->each(fn (Event $event) => $this->assertTrue($event->onOneServer, "{$event->command} runs on every server."));
     }

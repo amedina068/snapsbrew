@@ -37,6 +37,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('oauth-clients:prune')->daily()->withoutOverlapping()->onOneServer();
         // The prune permanently deletes failed queue jobs older than 30 days (720 hours).
         $schedule->command('queue:prune-failed --hours=720')->dailyAt('07:00')->withoutOverlapping()->onOneServer();
+        // The prune deletes usage and activity logs past `snapsbrew.log_retention_days`.
+        $schedule->command('logs:prune')->dailyAt('07:30')->withoutOverlapping()->onOneServer();
     }
 
     /**

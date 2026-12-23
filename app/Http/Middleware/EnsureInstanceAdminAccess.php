@@ -7,6 +7,7 @@ use App\Support\Instance\ApiTokens;
 use Closure;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Request;
+use Laravel\Sanctum\Contracts\HasAbilities;
 use Laravel\Sanctum\PersonalAccessToken;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -23,6 +24,7 @@ class EnsureInstanceAdminAccess
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
+        /** @var HasAbilities|null $token */
         $token = $user?->currentAccessToken();
 
         if (! $user instanceof User || ! $token instanceof PersonalAccessToken) {
