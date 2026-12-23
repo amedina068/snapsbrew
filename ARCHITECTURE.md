@@ -494,6 +494,7 @@ An async snap and a batch post a webhook to their `webhook_url`. The events are 
 | `creative-packages:prune` | Hourly |
 | `creative-packages:prune-diagnostics` | Hourly |
 | `oauth-clients:prune` | Daily |
+| `queue:prune-failed --hours=720` | Daily at 07:00 UTC |
 
 ---
 
