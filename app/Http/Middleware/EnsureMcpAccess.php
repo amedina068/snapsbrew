@@ -6,6 +6,7 @@ use App\Providers\AuthServiceProvider;
 use Closure;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Request;
+use Laravel\Sanctum\Contracts\HasAbilities;
 use Laravel\Sanctum\Exceptions\MissingAbilityException;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -37,6 +38,7 @@ class EnsureMcpAccess
         // Sanctum stores the token it matched on the user model, and Passport's
         // TokenGuard writes its own token to the same property. Either way this
         // reads the credential that authenticated this request.
+        /** @var HasAbilities|null $token */
         $token = $user?->currentAccessToken();
 
         if (! $user || ! $token) {
