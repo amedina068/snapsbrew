@@ -15,6 +15,10 @@ This file lists the changes to the code for each release. The release notes for 
 - `FontPolicy::create` decides who can upload a font. Each active user of the company, owner or member, can upload a font. `POST /fonts` now checks this policy.
 - `snapsbrew:doctor` has the check `company_owners`. It warns about each company that has active users but no active owner. The fix line gives a `snapsbrew:user:role` command for each company.
 
+### Changed
+
+- The scheduler runs `queue:prune-failed --hours=720` every day at 07:00 UTC. This command permanently deletes failed queue jobs older than 30 days. If you want to inspect or retry these jobs, do so before you upgrade.
+
 ### Fixed
 
 - A company that has active users always keeps an active owner. **Admin > Users** refuses to deactivate the last active owner of such a company. **Account > Users** refuses to make the last active owner a member. A deactivated owner does not count as an owner for these rules.

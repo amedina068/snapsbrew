@@ -35,6 +35,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('creative-packages:prune-diagnostics')->hourly()->withoutOverlapping()->onOneServer();
         // Registration at /oauth/register takes no authentication. The prune deletes clients that got no token in 7 days.
         $schedule->command('oauth-clients:prune')->daily()->withoutOverlapping()->onOneServer();
+        // The prune permanently deletes failed queue jobs older than 30 days (720 hours).
+        $schedule->command('queue:prune-failed --hours=720')->dailyAt('07:00')->withoutOverlapping()->onOneServer();
     }
 
     /**
