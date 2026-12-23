@@ -124,6 +124,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Log Retention
+    |--------------------------------------------------------------------------
+    |
+    | The number of days to keep the usage log and the activity log. The daily
+    | `logs:prune` command deletes older rows. The audit log of the instance
+    | administrators is always kept. Set it to 0 to keep every log.
+    |
+    */
+
+    'log_retention_days' => (int) env('SNAPSBREW_LOG_RETENTION_DAYS', 90),
+
+    /*
+    |--------------------------------------------------------------------------
     | Version
     |--------------------------------------------------------------------------
     |
