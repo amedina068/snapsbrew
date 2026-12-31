@@ -74,7 +74,7 @@ class CreateSnapTool extends Tool
 
         $record = $this->recordUnlessReplayed($snap);
 
-        $ignored = $this->ignoredVariantLayers($template, $request->get('variants', []) ?? []);
+        $ignored = $snap->unknownVariantLayers();
 
         return Response::text(json_encode($record + [
             'snap' => (new SnapResource($snap->append('imageUrl')))->resolve(),

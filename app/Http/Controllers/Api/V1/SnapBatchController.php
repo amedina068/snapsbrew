@@ -204,10 +204,11 @@ class SnapBatchController extends Controller
             return $snapshot;
         }
 
-        // `media` is eager loaded because `imageUrl` reads the media collection.
+        // `media` is eager loaded because `imageUrl` reads the media collection,
+        // and the source version because `warnings` reads its layers.
         // Without it a 100-item batch runs 100 extra queries.
         $snapshot['items'] = $import->snaps()
-            ->with('media')
+            ->with(['media', 'sourceTemplateVersion'])
             ->orderBy('id')
             ->get()
             ->map(fn (Snap $snap) => [
@@ -216,6 +217,7 @@ class SnapBatchController extends Controller
                 'status' => $snap->status,
                 'media_url' => $snap->status === Snap::STATUS_COMPLETED ? $snap->imageUrl : null,
                 'last_error' => $snap->last_error,
+                'warnings' => $snap->warnings,
             ])->all();
 
         return $snapshot;

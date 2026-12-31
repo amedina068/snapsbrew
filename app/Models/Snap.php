@@ -195,6 +195,44 @@ class Snap extends Model implements HasMedia
         return $this->getFirstMedia('image')?->getCustomProperty('render_warnings', []) ?? [];
     }
 
+    /**
+     * The layer names of the variants that the rendered design does not have.
+     * The renderer ignores them, so the image shows the content of the
+     * template there. The design is the source version, not the draft.
+     *
+     * @return list<string>
+     */
+    public function unknownVariantLayers(): array
+    {
+        $source = $this->sourceTemplateVersion ?? $this->template;
+
+        if ($source === null) {
+            return [];
+        }
+
+        $names = collect(json_decode($this->variants ?? '[]', true) ?: [])->pluck('layer')->filter()->unique();
+        $keys = collect(json_decode($source->layers ?? '[]', true) ?: [])->pluck('key');
+
+        return $names->reject(fn ($name) => $keys->contains($name))->values()->all();
+    }
+
+    /**
+     * Each problem that did not stop the render, for the API and the MCP tools.
+     *
+     * @return list<array<string, string>>
+     */
+    public function getWarningsAttribute(): array
+    {
+        return [
+            ...$this->render_warnings,
+            ...array_map(fn (string $layer): array => [
+                'code' => 'layer_not_found',
+                'layer' => $layer,
+                'message' => "The template has no layer with the name \"{$layer}\". This variant changed nothing, and the image can show the example content of the template. Correct the name, then create the snap again.",
+            ], $this->unknownVariantLayers()),
+        ];
+    }
+
     /** The validated output format, defaulting to png for legacy/blank rows. */
     private function imageFormat(): string
     {
