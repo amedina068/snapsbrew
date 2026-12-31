@@ -45,6 +45,7 @@ class SnapImport extends Model
         return $this->belongsTo(Company::class);
     }
 
+    /** @return HasMany<Snap, $this> */
     public function snaps(): HasMany
     {
         return $this->hasMany(Snap::class);

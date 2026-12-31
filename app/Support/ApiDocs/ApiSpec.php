@@ -239,7 +239,7 @@ class ApiSpec
                     ['name' => 'webhook_url', 'type' => 'string|null', 'required' => true, 'description' => 'Callback URL for async completion.'],
                     ['name' => 'completed_at', 'type' => 'datetime|null', 'required' => true, 'description' => 'When rendering finished.'],
                     ['name' => 'last_error', 'type' => 'string|null', 'required' => true, 'description' => 'A fixed code, when status is failed: `render_failed`, or a webhook code (`webhook_address_refused`, `webhook_redirect_refused`, `webhook_unreachable`, `webhook_http_<status>`). Null otherwise.'],
-                    ['name' => 'warnings', 'type' => 'RenderWarning[]', 'required' => true, 'description' => 'Problems of the render that did not stop it, for example a font that the server could not load. An empty list when there are none.'],
+                    ['name' => 'warnings', 'type' => 'RenderWarning[]', 'required' => true, 'description' => 'Problems that did not stop the render: a font that the server could not load, or a variant with the name of a layer that the template does not have. An empty list when there are none. Read it before you publish the image.'],
                     ['name' => 'variants', 'type' => 'Variant[]|null', 'required' => true, 'schema' => ['type' => 'array', 'nullable' => true, 'items' => ['$ref' => 'Variant']], 'description' => 'The variants applied, as sent. Null when the request sent none.'],
                     ['name' => 'template_id', 'type' => 'string|null', 'required' => true, 'description' => 'Source template UUID. Null for a snap rendered from an inline design, which has no template.'],
                     ['name' => 'template_title', 'type' => 'string|null', 'required' => true, 'description' => 'Source template name. Null for a snap rendered from an inline design.'],
@@ -250,8 +250,9 @@ class ApiSpec
                 'description' => 'One problem of a render that did not stop it.',
                 'additionalProperties' => false,
                 'fields' => [
-                    ['name' => 'code', 'type' => 'string', 'required' => true, 'schema' => ['type' => 'string', 'enum' => ['font_unavailable']], 'description' => '`font_unavailable`: the server could not load the font, so the image can show a fallback font.'],
-                    ['name' => 'family', 'type' => 'string', 'required' => true, 'description' => 'The font family of the warning.'],
+                    ['name' => 'code', 'type' => 'string', 'required' => true, 'schema' => ['type' => 'string', 'enum' => ['font_unavailable', 'layer_not_found']], 'description' => '`font_unavailable`: the server could not load the font, so the image can show a fallback font. `layer_not_found`: a variant names a layer that the template does not have, so the variant changed nothing and the image can show the example content.'],
+                    ['name' => 'family', 'type' => 'string', 'required' => false, 'description' => 'The font family. Only with `font_unavailable`.'],
+                    ['name' => 'layer', 'type' => 'string', 'required' => false, 'description' => 'The layer name that the request sent. Only with `layer_not_found`.'],
                     ['name' => 'message', 'type' => 'string', 'required' => true, 'description' => 'A sentence that a person can read.'],
                 ],
             ],
@@ -281,6 +282,7 @@ class ApiSpec
                     ['name' => 'status', 'type' => 'string', 'required' => true, 'schema' => ['type' => 'string', 'enum' => ['pending', 'processing', 'completed', 'failed', 'canceled']], 'description' => 'Item status.'],
                     ['name' => 'media_url', 'type' => 'string|null', 'required' => true, 'description' => 'Image URL when the status is completed. Null when the item is not complete: pending, processing, failed or canceled. Never an empty string. The snap object uses an empty string for the same state.'],
                     ['name' => 'last_error', 'type' => 'string|null', 'required' => true, 'description' => 'A fixed code, when the item failed: `render_failed`. Null otherwise.'],
+                    ['name' => 'warnings', 'type' => 'RenderWarning[]', 'required' => true, 'description' => 'The same list as in the snap object. Read it before you publish the image.'],
                 ],
             ],
             'Media' => [
