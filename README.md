@@ -55,7 +55,7 @@ HTTPS is automatic. Caddy gets the certificate on the first request. `APP_DOMAIN
 
 To put the app behind your own proxy, or to send mail, read [Reverse proxy and TLS](https://snapsbrew.com/docs/self-hosting/reverse-proxy-and-tls) and [Configuration](https://snapsbrew.com/docs/self-hosting/configuration).
 
-A version tag (`v0.1.0` and later) publishes the image for `linux/amd64` and `linux/arm64`. Before the first tag, build the image from a clone: `docker build -t ghcr.io/amedina068/snapsbrew .`
+A version tag (`v0.1.0` and later) publishes the image for `linux/amd64` and `linux/arm64`. To build the image from a clone, run `docker build -t ghcr.io/amedina068/snapsbrew .`
 
 ## Install with an AI agent
 
