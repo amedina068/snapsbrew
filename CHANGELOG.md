@@ -8,6 +8,10 @@ This file lists the changes to the code for each release. The release notes for 
 
 ## [Unreleased]
 
+### Fixed
+
+- If your session ended, **Save** in the template editor says it and has a link to sign in in a new tab. After you sign in, the same page saves your changes. Before, it said only "Try again", and each new try failed.
+
 ## [0.2.0] - 2026-12-31
 
 **This version has security corrections. Update as soon as possible.** Version 0.1.0 and earlier have the faults.

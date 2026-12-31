@@ -18,6 +18,7 @@
       class="absolute top-full right-0 z-30 mt-2 w-80 rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-medium text-red-700 shadow-lg"
     >
       {{ saveError }}
+      <a v-if="sessionEnded" href="/login" target="_blank" rel="noopener" class="underline">Sign in in a new tab</a>
     </p>
   </div>
 </template>
@@ -30,6 +31,7 @@
   const store = useStore()
   const loading = ref(false)
   const saveError = ref(null)
+  const sessionEnded = ref(false)
   const layers = computed(() => store.state.layers)
   const groups = computed(() => store.state.groups)
   const hasInvalidLayers = computed(() => store.getters.hasInvalidLayers)
@@ -63,9 +65,12 @@
         // that edit, so the template still has unsaved changes.
         store.commit('setDirty', currentContent() !== content)
         saveError.value = null
+        sessionEnded.value = false
         return response
       })
       .catch(error => {
+        // The API answers 401 with no session, and 419 when the CSRF token is old.
+        sessionEnded.value = [401, 419].includes(error.response?.status)
         saveError.value = saveErrorMessage(error)
         throw error
       })
@@ -76,6 +81,11 @@
   // This editor writes only the legacy layers, so it cannot save that template.
   const saveErrorMessage = error => {
     const { status, data } = error.response ?? {}
+
+    if (sessionEnded.value) {
+      return 'Your session ended, so your changes are not saved. Keep this page open. '
+        + 'Sign in, then come back and click Save again.'
+    }
 
     if (status === 409 && data?.code === 'legacy_edit_rejected_for_v2') {
       return 'This editor cannot save this template, because the template has a v2 editor document. '
