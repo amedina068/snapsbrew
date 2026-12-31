@@ -24,6 +24,7 @@ class ThrottleAuthRequests
         'register.store' => 'register',
         'password.confirm.store' => 'password-confirm',
         'user-password.update' => 'password-change',
+        'user-profile-information.update' => 'password-change',
     ];
 
     public function __construct(private ThrottleRequests $throttle) {}

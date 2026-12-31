@@ -55,6 +55,16 @@ class Snap extends Model implements HasMedia
      */
     public const ERROR_RENDER_FAILED = 'render_failed';
 
+    /**
+     * The disk of the snap HTML. It has the text that a customer or a guest
+     * wrote, so it never goes to the media disk, which is public. "Private"
+     * visibility does not help there: Cloudflare R2 has no permission for each
+     * object. The text stays only until the end of the render.
+     */
+    public const TEXT_DISK = 'local';
+
+    public const TEXT_COLLECTIONS = ['html_content', 'html_head'];
+
     protected $guarded = [];
 
     protected $casts = [
@@ -158,13 +168,17 @@ class Snap extends Model implements HasMedia
         $warnings = app(RenderWarnings::class);
         $warnings->flush();
 
-        $base64Data = $this->takeSnapshot(
-            $this->renderDocument(),
-            $width,
-            $height,
-            $format,
-            (bool) $this->transparent,
-        );
+        try {
+            $base64Data = $this->takeSnapshot(
+                $this->renderDocument(),
+                $width,
+                $height,
+                $format,
+                (bool) $this->transparent,
+            );
+        } finally {
+            $this->deleteText();
+        }
 
         $this
             ->addMediaFromBase64($base64Data)
@@ -263,12 +277,17 @@ class Snap extends Model implements HasMedia
         $warnings = app(RenderWarnings::class);
         $warnings->flush();
 
-        $base64Data = $this->takePdfSnapshot($this->renderDocument(), $width, $height, $pages);
+        try {
+            $base64Data = $this->takePdfSnapshot($this->renderDocument(), $width, $height, $pages);
+        } finally {
+            $this->deleteText();
+        }
 
         $this
             ->addMediaFromBase64($base64Data)
             ->withCustomProperties($this->warningProperties($warnings->flush()))
-            ->usingFileName('certificate-'.date('ymdhis').'.pdf')
+            // The PDF is on the public disk, so nobody must guess its name.
+            ->usingFileName('certificate-'.Str::uuid().'.pdf')
             ->toMediaCollection('image');
 
         $this->unsetRelation('media');
@@ -350,15 +369,28 @@ class Snap extends Model implements HasMedia
             ->toMediaCollection('html_head');
     }
 
+    /**
+     * Nothing reads the text after the render. A new render writes it again.
+     *
+     * A failure here must not lose a correct image or hide the error of the
+     * render. `snaps:delete-public-text` deletes later what stays.
+     */
+    public function deleteText(): void
+    {
+        foreach (self::TEXT_COLLECTIONS as $collection) {
+            rescue(fn () => $this->clearMediaCollection($collection));
+        }
+    }
+
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('image')
             ->singleFile();
 
-        $this->addMediaCollection('html_content')
-            ->singleFile();
-
-        $this->addMediaCollection('html_head')
-            ->singleFile();
+        foreach (self::TEXT_COLLECTIONS as $collection) {
+            $this->addMediaCollection($collection)
+                ->useDisk(self::TEXT_DISK)
+                ->singleFile();
+        }
     }
 }

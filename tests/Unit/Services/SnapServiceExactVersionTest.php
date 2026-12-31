@@ -52,8 +52,8 @@ class SnapServiceExactVersionTest extends TestCase
         );
 
         $this->assertSame($exact->id, $snap->source_template_version_id);
-        $this->assertStringContainsString('EXACT', $snap->content);
-        $this->assertStringNotContainsString('CURRENT', $snap->content);
+        $this->assertStringContainsString('EXACT', $this->renderer->lastDocument());
+        $this->assertStringNotContainsString('CURRENT', $this->renderer->lastDocument());
         $this->assertTrue($snap->hasMedia('image'));
 
         $this->assertSame(
@@ -107,8 +107,8 @@ class SnapServiceExactVersionTest extends TestCase
 
         $snap->refresh();
         $this->assertSame($exact->id, $snap->source_template_version_id);
-        $this->assertStringContainsString('EXACT', $snap->content);
-        $this->assertStringNotContainsString('PUBLISHED AFTER DISPATCH', $snap->content);
+        $this->assertStringContainsString('EXACT', $this->renderer->lastDocument());
+        $this->assertStringNotContainsString('PUBLISHED AFTER DISPATCH', $this->renderer->lastDocument());
         $this->assertTrue($snap->hasMedia('image'));
         $this->assertSame(
             ['width' => 640, 'height' => 360],

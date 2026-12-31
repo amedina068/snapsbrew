@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Console\Commands\Concerns\WritesJsonOutput;
 use App\Models\User;
+use App\Support\Instance\LoginLink;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -17,6 +18,7 @@ use function Laravel\Prompts\password;
  *
  * The password goes through the same rules and the same action as the
  * "forgot password" form. The command then ends the other logins of the user.
+ * The action also revokes the API tokens and the OAuth connections of the user.
  */
 class UserPasswordCommand extends Command
 {
@@ -29,7 +31,7 @@ class UserPasswordCommand extends Command
         {--reset-two-factor : Turn off two-factor authentication for a user who lost the device}
         {--json : Write one JSON object to stdout}';
 
-    protected $description = 'Set a new password for a user, without email.';
+    protected $description = 'Set a new password for a user, without email. It also revokes the API tokens.';
 
     public function handle(ResetUserPassword $resetter): int
     {
@@ -80,14 +82,21 @@ class UserPasswordCommand extends Command
 
         [$endedSessions, $sessionsMessage] = $this->endWebSessions($user);
 
+        // The login limit of the account can stop the password of the owner during
+        // an attack. This link does not use that limit.
+        $loginUrl = $user->isDeactivated() ? null : LoginLink::create($user);
+
         if ($this->wantsJson()) {
             return $this->respond(self::EXIT_OK, [
                 'user' => ['id' => $user->id, 'email' => $user->email],
                 'password_changed' => true,
                 'generated_password' => $this->option('generate') ? $password : null,
                 'remember_token_rotated' => true,
+                'api_tokens_revoked' => true,
                 'web_sessions_ended' => $endedSessions,
                 'two_factor_reset' => (bool) $this->option('reset-two-factor'),
+                'login_url' => $loginUrl,
+                'login_url_expires_in_minutes' => $loginUrl === null ? null : LoginLink::MINUTES,
             ]);
         }
 
@@ -101,10 +110,17 @@ class UserPasswordCommand extends Command
         $this->components->bulletList(array_filter([
             'Rotated the remember token. All "Remember me" logins ended.',
             $sessionsMessage,
+            'Revoked all the API tokens of this user. Create a new token for each integration.',
+            'Disconnected the OAuth applications of this user. The signed URL keys continue to work.',
             $this->option('reset-two-factor')
                 ? 'Two-factor authentication is off. The user can turn it on again in the account settings.'
                 : null,
         ]));
+
+        if ($loginUrl !== null) {
+            $this->line('  The user can log in one time with this link. It expires in '.LoginLink::MINUTES.' minutes:');
+            $this->line("  {$loginUrl}");
+        }
 
         return self::SUCCESS;
     }

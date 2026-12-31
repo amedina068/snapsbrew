@@ -2,6 +2,7 @@
 
 namespace App\Rules;
 
+use App\Rendering\RenderProxy;
 use Illuminate\Contracts\Validation\Rule;
 use Symfony\Component\HttpFoundation\IpUtils;
 
@@ -14,9 +15,9 @@ use Symfony\Component\HttpFoundation\IpUtils;
  * metadata 169.254.169.254), shared (100.64.0.0/10), NAT64, 6to4 or otherwise
  * reserved range.
  *
- * This is a guard, not full DNS-rebinding protection — Browsershot resolves the
- * host again at fetch time. It closes the trivial vectors; defense in depth
- * (egress firewall on the render host) is still warranted.
+ * This rule reads only the first URL and gives the user an early error. The
+ * render browser can follow a redirect or resolve the host again, so the
+ * render proxy (App\Rendering\RenderProxy) checks each connection.
  */
 class SafeUrl implements Rule
 {
@@ -37,7 +38,8 @@ class SafeUrl implements Rule
      * The result names one checked address. A client that connects later must
      * connect to that address, not resolve the host again: the host can
      * resolve to another address by then. `ip` is null for the origin of
-     * APP_URL, which is trusted without a DNS check.
+     * APP_URL and for SNAPSBREW_INTERNAL_HOSTS, which are trusted without a
+     * DNS check.
      *
      * @return array{host: string, port: int, ip: string|null}|null null when the URL is not safe
      */
@@ -61,7 +63,7 @@ class SafeUrl implements Rule
             'ip' => null,
         ];
 
-        if (self::isFirstPartyOrigin($parts)) {
+        if (self::isFirstPartyOrigin($parts) || self::isInternalOrigin($destination)) {
             return $destination;
         }
 
@@ -139,6 +141,17 @@ class SafeUrl implements Rule
     }
 
     /**
+     * The operator lists these hosts in SNAPSBREW_INTERNAL_HOSTS.
+     *
+     * @param  array{host: string, port: int}  $destination
+     */
+    private static function isInternalOrigin(array $destination): bool
+    {
+        return app()->bound('config')
+            && in_array(strtolower($destination['host']).':'.$destination['port'], RenderProxy::internalOrigins(), true);
+    }
+
+    /**
      * @param  array<string, mixed>  $parts
      */
     private static function port(array $parts, string $scheme): int
@@ -151,9 +164,12 @@ class SafeUrl implements Rule
      * reserved flags miss, for example 100.64.0.0/10, 198.18.0.0/15,
      * 2002::/16 (6to4) and 2001::/23. It accepts the NAT64 prefixes, because
      * RFC 6890 calls them global. A NAT64 address reaches the IPv4 address
-     * that it holds, so the list below refuses them.
+     * that it holds, so the list below refuses them. It also refuses the host
+     * agent of Azure, which has an address that looks public.
+     *
+     * Keep the ranges equal to `resources/render-proxy/render-proxy.mjs`.
      */
-    private const TRANSLATED_RANGES = ['64:ff9b::/96', '64:ff9b:1::/48'];
+    private const OTHER_REFUSED_RANGES = ['64:ff9b::/96', '64:ff9b:1::/48', '168.63.129.16/32'];
 
     public static function isPublicIp(string $ip): bool
     {
@@ -163,6 +179,6 @@ class SafeUrl implements Rule
             FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE | FILTER_FLAG_GLOBAL_RANGE
         );
 
-        return $public && ! IpUtils::checkIp($ip, self::TRANSLATED_RANGES);
+        return $public && ! IpUtils::checkIp($ip, self::OTHER_REFUSED_RANGES);
     }
 }

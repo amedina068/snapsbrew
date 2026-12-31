@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api;
 
+use App\Contracts\SnapRenderer;
 use App\Models\Company;
 use App\Models\Template;
 use App\Models\User;
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\Storage;
 use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Spatie\Browsershot\Browsershot;
+use Tests\Support\FakeRenderer;
 use Tests\TestCase;
 
 /**
@@ -35,7 +37,7 @@ class FreeToolsTemplateLockTest extends TestCase
     {
         $browsershot = Mockery::mock('overload:'.Browsershot::class);
         $fluent = [
-            'html', 'url', 'setRemoteInstance', 'setOption', 'setNodeBinary', 'setNpmBinary', 'setNodeModulePath', 'setChromePath', 'noSandbox',
+            'html', 'url', 'setRemoteInstance', 'setOption', 'setNodeBinary', 'setNpmBinary', 'setNodeModulePath', 'setChromePath', 'noSandbox', 'addChromiumArguments',
             'windowSize', 'waitUntilNetworkIdle', 'deviceScaleFactor',
             'fullPage', 'preventUnsuccessfulResponse', 'showBackground',
             'margins', 'paperSize', 'pages',
@@ -105,7 +107,7 @@ class FreeToolsTemplateLockTest extends TestCase
     public function test_the_twitter_graph_tool_changes_only_its_fixed_layer_keys()
     {
         Storage::fake('public');
-        $this->fakeBrowsershot();
+        $renderer = $this->app->instance(SnapRenderer::class, new FakeRenderer);
         User::factory()->create();
 
         $template = $this->templateWithLayers(
@@ -120,7 +122,7 @@ class FreeToolsTemplateLockTest extends TestCase
             'image' => UploadedFile::fake()->image('graph.png'),
         ])->assertOk();
 
-        $content = $template->snaps()->sole()->content;
+        $content = $renderer->lastDocument();
         $this->assertStringContainsString('My Tweet', $content);
         $this->assertStringContainsString('ORIGINALBRAND', $content);
         $this->assertStringNotContainsString('INJECTEDBRAND', $content);

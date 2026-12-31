@@ -5,6 +5,7 @@ namespace Tests;
 use App\Models\User;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\ParallelTesting;
+use Illuminate\Support\Facades\Storage;
 
 // Declare the resolver names of `App\Rules` before any test runs. PHP binds an
 // unqualified function call to the global function the first time that the
@@ -25,6 +26,7 @@ abstract class TestCase extends BaseTestCase
         $this->withoutVite();
 
         $this->isolatePublicDisk();
+        $this->isolateLocalDisk();
     }
 
     /**
@@ -43,6 +45,24 @@ abstract class TestCase extends BaseTestCase
         config(['filesystems.disks.public.root' => storage_path(
             'framework/testing/public'.($token ? "_{$token}" : '')
         )]);
+    }
+
+    /**
+     * The snap HTML goes to the `local` disk, so each process also gets its
+     * own folder for it. The link gives the seeders their template files.
+     */
+    private function isolateLocalDisk(): void
+    {
+        $token = ParallelTesting::token();
+        $root = storage_path('framework/testing/local'.($token ? "_{$token}" : ''));
+
+        if (! is_link($root.'/templates')) {
+            @mkdir($root, 0755, true);
+            @symlink(storage_path('app/templates'), $root.'/templates');
+        }
+
+        config(['filesystems.disks.local.root' => $root]);
+        Storage::forgetDisk('local');
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Services;
 
+use App\Exceptions\RenderProxyMissing;
 use App\Rendering\RenderDocument;
 use App\Services\BrowsershotRenderer;
 use Illuminate\Support\Facades\File;
@@ -34,6 +35,7 @@ class BrowsershotRendererTest extends TestCase
             #!/bin/sh
             echo "NODE_PATH=\$NODE_PATH \$@" >> "{$this->directory}/calls.log"
             case "\$*" in
+                *render-proxy.mjs*) echo "listening on port 45678"; cat > /dev/null ;;
                 *browser.cjs*) cat >> "{$this->directory}/calls.log" ;;
             esac
 
@@ -77,6 +79,40 @@ class BrowsershotRendererTest extends TestCase
 
         $this->assertStringNotContainsString('root -g', $calls);
         $this->assertStringContainsString("NODE_PATH={$this->directory}/node_modules ", $calls);
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function test_a_new_chrome_gets_its_own_render_proxy()
+    {
+        config()->set('services.browsershot.instance', '');
+
+        $calls = $this->renderPdf();
+
+        $this->assertStringContainsString('render-proxy.mjs', $calls);
+        $this->assertStringContainsString('--proxy-server=http:\/\/127.0.0.1:45678', $calls);
+        $this->assertStringContainsString('--proxy-bypass-list=', $calls);
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function test_a_running_chrome_uses_the_configured_proxy()
+    {
+        config()->set('services.browsershot.proxy', 'http://127.0.0.1:3128');
+
+        $calls = $this->renderPdf();
+
+        $this->assertStringNotContainsString('render-proxy.mjs', $calls);
+        $this->assertStringContainsString('--proxy-server=http:\/\/127.0.0.1:3128', $calls);
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function test_a_running_chrome_with_no_proxy_opens_no_page_of_a_user()
+    {
+        $this->expectException(RenderProxyMissing::class);
+
+        (new BrowsershotRenderer)->screenshotUrlBase64('https://example.com', 100, 100, false);
     }
 
     #[RunInSeparateProcess]

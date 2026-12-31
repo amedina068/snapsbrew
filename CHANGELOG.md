@@ -8,6 +8,43 @@ This file lists the changes to the code for each release. The release notes for 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-31
+
+**This version has security corrections. Update as soon as possible.** Version 0.1.0 and earlier have the faults.
+
+Before you update:
+
+1. Make a backup.
+2. If you want to keep the usage logs and the activity logs for more than 90 days, set `SNAPSBREW_LOG_RETENTION_DAYS`. The value `0` keeps all of them.
+3. Look at the failed queue jobs. The app now deletes the failed jobs that are older than 30 days.
+
+After you update:
+
+- Docker image: the configuration needs no change.
+- Docker Compose with Browserless: also update the Compose file.
+- `BROWSERSHOT_INSTANCE`, or Browserless in another setup: read "The render proxy" in `deploy/README.md`. Page screenshots return `503` until you set the proxy.
+- If you use an NGINX file from `deploy/nginx`, copy the new version.
+- Run `php artisan snaps:delete-public-text`. It deletes the text that old versions stored for each snap. The images and the PDF files stay. The scheduler also does this, in parts.
+- If you use a CDN for the images, purge its cache after that command.
+- Run `php artisan snapsbrew:doctor`, and make sure that `render_proxy` and `public_snap_text` are `ok`.
+- If `old_pdf_names` warns, run `php artisan snaps:rename-old-pdfs`. The command explains what changes before it renames a file.
+
+The render browser does not use `http_proxy` and `https_proxy`. If your server reaches the internet only through a company proxy, page screenshots and external images do not load.
+
+If you cannot update now, block each `POST` request that has `screenshot` in the path, in your reverse proxy. This is not a complete workaround.
+
+### Security
+
+- Rendering: the render browser opens each connection through a proxy that refuses private and reserved addresses. `SNAPSBREW_INTERNAL_HOSTS` lists the private hosts that Snapsbrew can open. It is empty by default. `snapsbrew:doctor` has the check `render_proxy`.
+- Snaps: the app deletes the text of a snap after its render, and never puts this text on the media disk. `snapsbrew:doctor` has the checks `public_snap_text` and `old_pdf_names`.
+- Signed URLs: a signed URL uses only its query, and the app ignores a request body. The existing signed URLs and their images do not change. One rare exception: if you sign an extra parameter whose value holds `&format=`, `&template_id=`, `&transparent=` or `&variants=`, the URL now shows the default image.
+- Login: the login accepts the email only as it is stored, in any letter case.
+- Password: a password reset, and `snapsbrew:user:password`, revoke all the API tokens and the OAuth connections of the user. After a reset, create a new token for each integration, and connect the MCP clients again. The signed URL keys continue to work, because published images use them. If another person had access to the account, revoke these keys in **Account > Developers**. A password change on the **Security** tab keeps the tokens.
+- `snapsbrew:user:password` also shows a one-time login link.
+- Email: a new email address in `PUT /user/profile-information` needs `current_password`. The old address gets an email about the change.
+- Logs and sessions: the access log of NGINX hides the query of each URL and the tokens in the links. The session does not keep the tokens and the codes of a form that has an error.
+- The Composer and npm packages with published security advisories are updated. If you run Snapsbrew from the source, run `composer install` after the update.
+
 ### Added
 
 - `php artisan snapsbrew:user:role <email> owner|member [--json]` sets the company role of a user. It uses the same rule as **Account > Users**. The exit code is 2 for bad input and 3 when the user is the last active owner of the company.
@@ -22,11 +59,6 @@ This file lists the changes to the code for each release. The release notes for 
 - The scheduler runs the new command `logs:prune` every day at 07:30 UTC. This command permanently deletes the usage logs and the activity logs older than 90 days. The usage logs page then shows the last 90 days. The audit log of the instance administrators is kept. To change the number of days, set `SNAPSBREW_LOG_RETENTION_DAYS` before you upgrade. To keep every log, set it to `0`.
 - When a record does not exist, the `404` answer of the API has the message `Not Found`. Before, the message had the class name of the model. The change comes with Laravel 13.50. Do not compare the text of a message. Use the status code.
 
-### Security
-
-- The Composer packages with published security advisories are updated: `egulias/email-validator`, `league/commonmark`, `nesbot/carbon` and `nette/utils`. `spatie/browsershot` 5.6.0 starts Node with no shell. If you run Snapsbrew from the source, run `composer install` after the update.
-- The Composer package `spomky-labs/cbor-php` has a new version, because it has a published security advisory. Snapsbrew has no passkey sign-in, so it does not use the affected code.
-
 ### Fixed
 
 - A form opens when a layer of its template has no `type`. The API accepts such a layer, but the form pages and the form submit answered `500`. The properties of the layer now give the type: `textContent` is a text field, `backgroundImage` is an image field and `backgroundColor` is a color field.
@@ -39,7 +71,6 @@ This file lists the changes to the code for each release. The release notes for 
 - The `company_role` migration skips a deactivated founder. It makes the active user with the lowest id the owner. A delete of the last owner also makes the oldest active user the owner.
 - The template editor saves on an install that uses a port in its address, for example the `docker run` command of the README (`http://localhost:8080`). Before, each API request of the editor got a `401`, because `config/sanctum.php` used the host of `APP_URL` with no port. An empty `SANCTUM_STATEFUL_DOMAINS` uses the default.
 - The installer tells you when your user cannot use Docker, and gives the fix. Before, it said that the Docker daemon did not answer.
-
 - A batch keeps each item that has no `identifier` and no `variants`, for example `{}`. The snap shows the content of the template. Before, a batch with only such items got a `500`, and a batch with other items lost them with a `202` and no warning. This applies to `POST /v1/snaps/batches` and to the MCP tool `create-snaps-batch`.
 - An item or a variant of a batch that is not an object gets a `422` that names it. Before, it got a `500`.
 - `snapsbrew:doctor --fix --json` keeps its output one JSON object when it creates the `public/storage` link or the Passport keys. Before, a caller that ran the command in the same process with `Artisan::call()` read the line of `storage:link` instead of the JSON object. The repair now runs `storage:link` and `passport:keys` with no output.
@@ -175,5 +206,6 @@ The first public release.
 - The Fortify routes that had no limit now have one. A reset link request allows 5 each minute for each IP and 5 each hour for each email. A password reset allows 5 each minute for each IP. A sign-up allows 5 each minute and 20 each day for each IP. The password confirmation and the password change allow 5 each minute for each user. A request over a limit gets 429.
 - A failed Browserless render no longer writes `BROWSERLESS_TOKEN` to the log. The demo `DatabaseSeeder`, which creates users with a public password, refuses to run when `APP_ENV=production`, also with `--force`.
 
-[Unreleased]: https://github.com/amedina068/snapsbrew/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/amedina068/snapsbrew/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/amedina068/snapsbrew/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/amedina068/snapsbrew/releases/tag/v0.1.0

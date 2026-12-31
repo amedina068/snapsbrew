@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api;
 
+use App\Contracts\SnapRenderer;
 use App\Jobs\RemoveFreeToolSnap;
 use App\Models\Company;
 use App\Models\Template;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\Storage;
 use Mockery;
 use Spatie\Browsershot\Browsershot;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
+use Tests\Support\FakeRenderer;
 use Tests\TestCase;
 
 class ToolsApiTest extends TestCase
@@ -41,7 +43,7 @@ class ToolsApiTest extends TestCase
     {
         $browsershot = Mockery::mock('overload:'.Browsershot::class);
         $fluent = [
-            'html', 'url', 'setRemoteInstance', 'setOption', 'setNodeBinary', 'setNpmBinary', 'setNodeModulePath', 'setChromePath', 'noSandbox',
+            'html', 'url', 'setRemoteInstance', 'setOption', 'setNodeBinary', 'setNpmBinary', 'setNodeModulePath', 'setChromePath', 'noSandbox', 'addChromiumArguments',
             'windowSize', 'waitUntilNetworkIdle', 'deviceScaleFactor',
             'fullPage', 'preventUnsuccessfulResponse', 'showBackground',
             'margins', 'paperSize', 'pages',
@@ -96,7 +98,7 @@ class ToolsApiTest extends TestCase
     {
         Storage::fake('public');
         Bus::fake();
-        $this->fakeBrowsershot();
+        $renderer = $this->app->instance(SnapRenderer::class, new FakeRenderer);
 
         $company = Company::factory()->create();
         $user = User::factory()->create(['company_id' => $company->id]);
@@ -112,7 +114,7 @@ class ToolsApiTest extends TestCase
             'awardee' => 'Jane Doe',
         ])->assertStatus(200);
 
-        $content = $template->snaps()->latest()->first()->content;
+        $content = $renderer->lastDocument();
         $this->assertStringContainsString('Jane Doe', $content);
         $this->assertStringNotContainsString('DEFAULTAWARDEE', $content);
     }
@@ -140,7 +142,7 @@ class ToolsApiTest extends TestCase
         // published template whose draft is later edited still renders the
         // published version through the public tool.
         Storage::fake('public');
-        $this->fakeBrowsershot();
+        $renderer = $this->app->instance(SnapRenderer::class, new FakeRenderer);
 
         $company = Company::factory()->create();
         $user = User::factory()->create(['company_id' => $company->id]);
@@ -165,7 +167,7 @@ class ToolsApiTest extends TestCase
             'testimonial' => 'Great product!',
         ])->assertStatus(200);
 
-        $content = $template->snaps()->latest()->first()->content;
+        $content = $renderer->lastDocument();
         $this->assertStringContainsString('PUBLISHEDBRAND', $content);
         $this->assertStringNotContainsString('DRAFTBRAND', $content);
     }
@@ -254,6 +256,27 @@ class ToolsApiTest extends TestCase
         ]);
     }
 
+    public function test_screenshot_creator_answers_503_when_browserless_has_no_render_proxy()
+    {
+        config([
+            'services.render.driver' => 'browserless',
+            'services.browserless.url' => 'http://browserless:3000',
+            'services.browserless.proxy' => null,
+            'services.free_tools.user_id' => User::factory()->create()->id,
+        ]);
+        Http::fake();
+
+        $response = $this->postJson('/api/v1/tools/screenshot-creator', [
+            'url' => 'https://1.1.1.1/',
+            'full_page' => false,
+            'mobile' => false,
+        ]);
+
+        $response->assertStatus(503);
+        $this->assertStringContainsString('BROWSERLESS_PROXY', $response->getContent());
+        Http::assertNothingSent();
+    }
+
     public function test_screenshot_creator_renders_through_browserless_when_it_is_the_render_driver()
     {
         Storage::fake('public');
@@ -261,6 +284,7 @@ class ToolsApiTest extends TestCase
             'services.render.driver' => 'browserless',
             'services.browserless.url' => 'http://browserless:3000',
             'services.browserless.token' => null,
+            'services.browserless.proxy' => 'http://web:3128',
         ]);
         Http::fake([
             'browserless:3000/screenshot*' => Http::response(base64_decode(self::FAKE_PNG), 200),

@@ -49,6 +49,9 @@ return [
         'embed_fonts' => (bool) env('RENDER_EMBED_FONTS', true),
         'font_downloads' => (bool) env('RENDER_FONT_DOWNLOADS', true),
         'font_cache_path' => storage_path('app/fonts'),
+        // Hosts that Snapsbrew opens although their address is private. Each
+        // entry is `host` (ports 80 and 443) or `host:port`.
+        'internal_hosts' => array_values(array_filter(array_map('trim', explode(',', (string) env('SNAPSBREW_INTERNAL_HOSTS', ''))))),
     ],
 
     // Empty paths are found on PATH (and in /usr/local/bin). The node_modules
@@ -62,6 +65,8 @@ return [
         'chrome_path' => env('BROWSERSHOT_CHROME_PATH'),
         'no_sandbox' => env('BROWSERSHOT_NO_SANDBOX'),
         'instance' => env('BROWSERSHOT_INSTANCE', ''),
+        // The render proxy that the Chrome at BROWSERSHOT_INSTANCE uses.
+        'proxy' => env('BROWSERSHOT_PROXY'),
     ],
 
     // The free public tools (`POST /api/v1/tools/*`). They return 404 until
@@ -85,6 +90,8 @@ return [
     'browserless' => [
         'url' => env('BROWSERLESS_URL'),
         'token' => env('BROWSERLESS_TOKEN'),
+        // The render proxy, at an address that Browserless can reach.
+        'proxy' => env('BROWSERLESS_PROXY'),
         // Seconds for one attempt. The renderer tries 3 times, and Horizon
         // kills the job at 60 seconds, so 3 attempts must fit in 60 seconds.
         'timeout' => (int) env('BROWSERLESS_TIMEOUT', 15),

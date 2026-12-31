@@ -4,6 +4,8 @@ namespace Tests\Unit\Services;
 
 use App\Contracts\PageScreenshotter;
 use App\Contracts\SnapRenderer;
+use App\Exceptions\RenderProxyMissing;
+use App\Rendering\RenderProxy;
 use App\Services\BrowserlessRenderer;
 use App\Services\BrowsershotRenderer;
 use Illuminate\Http\Client\ConnectionException;
@@ -20,6 +22,39 @@ class BrowserlessRendererTest extends TestCase
 
         config()->set('services.browserless.url', 'http://browserless:3000');
         config()->set('services.browserless.token', 'secret-token');
+        config()->set('services.browserless.proxy', 'http://web:3128');
+    }
+
+    public function test_each_request_starts_chrome_with_the_render_proxy()
+    {
+        Http::fake(['browserless:3000/*' => Http::response('BYTES', 200)]);
+
+        (new BrowserlessRenderer)->screenshotUrlBase64('https://example.com', 100, 100, false);
+        (new BrowserlessRenderer)->screenshotBase64('<p>Hi</p>', 100, 100);
+        (new BrowserlessRenderer)->pdfBase64('<p>Hi</p>', 100, 100);
+
+        Http::assertSentCount(3);
+        foreach (Http::recorded() as [$request]) {
+            parse_str(parse_url($request->url(), PHP_URL_QUERY), $query);
+
+            $this->assertSame('secret-token', $query['token']);
+            $args = json_decode($query['launch'], true)['args'];
+
+            $this->assertSame(RenderProxy::chromeArguments('http://web:3128'), array_slice($args, 0, 4));
+            // Browserless adds its own host, 0.0.0.0, to the first bypass list. Chrome reads the last one.
+            $this->assertSame(['--proxy-bypass-list=<-loopback>'], array_slice($args, 4));
+        }
+    }
+
+    public function test_without_a_proxy_a_page_screenshot_is_refused_and_a_snap_still_renders()
+    {
+        config()->set('services.browserless.proxy', null);
+        Http::fake(['browserless:3000/*' => Http::response('BYTES', 200)]);
+
+        $this->assertSame(base64_encode('BYTES'), (new BrowserlessRenderer)->screenshotBase64('<p>Hi</p>', 100, 100));
+
+        $this->expectException(RenderProxyMissing::class);
+        (new BrowserlessRenderer)->screenshotUrlBase64('https://example.com', 100, 100, false);
     }
 
     public function test_render_driver_config_selects_the_bound_renderer()

@@ -78,7 +78,7 @@ class AgentCommandsJsonTest extends TestCase
 
         $this->assertSame(0, $exit);
         $data = $json['data'];
-        $this->assertSame(['user', 'password_changed', 'generated_password', 'remember_token_rotated', 'web_sessions_ended', 'two_factor_reset'], array_keys($data));
+        $this->assertSame(['user', 'password_changed', 'generated_password', 'remember_token_rotated', 'api_tokens_revoked', 'web_sessions_ended', 'two_factor_reset', 'login_url', 'login_url_expires_in_minutes'], array_keys($data));
         $this->assertTrue(Hash::check($data['generated_password'], $user->fresh()->password));
         $this->assertFalse($data['two_factor_reset']);
     }

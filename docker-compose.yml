@@ -26,6 +26,10 @@ services:
     env_file:
       - path: .env
         required: false
+    environment:
+      # The render proxy of this container, for Browserless. It keeps the
+      # browser away from internal addresses. Do not publish the port 3128.
+      BROWSERLESS_PROXY: ${BROWSERLESS_PROXY:-http://web:3128}
     ports:
       # The app listens on the loopback interface of the host by default. Put a
       # reverse proxy on the host in front of it. Set APP_BIND=0.0.0.0 only if

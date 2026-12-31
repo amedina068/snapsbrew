@@ -1,0 +1,13 @@
+#!/command/with-contenv sh
+# The proxy between the render browser and the network. It refuses internal
+# addresses. Chromium uses it through BROWSERSHOT_PROXY, and Browserless uses
+# it through BROWSERLESS_PROXY.
+#
+# Browserless runs in another container, so the proxy then listens on each
+# interface. Do not publish this port: the proxy has no password.
+cd /var/www/html || exit 1
+
+host=127.0.0.1
+[ "${RENDER_DRIVER:-browsershot}" = "browserless" ] && host=0.0.0.0
+
+exec php artisan snapsbrew:render-proxy --listen="${host}:${SNAPSBREW_RENDER_PROXY_PORT:-3128}"

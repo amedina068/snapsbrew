@@ -54,21 +54,34 @@ class OAuthConnections
             return false;
         }
 
+        $this->revokeTokens($user, $clientId);
+
+        return true;
+    }
+
+    /**
+     * Revoke the connections of the user with every client.
+     */
+    public function revokeAll(User $user): void
+    {
+        $this->revokeTokens($user);
+    }
+
+    private function revokeTokens(User $user, ?string $clientId = null): void
+    {
         DB::transaction(function () use ($user, $clientId) {
             $tokenIds = Passport::token()->newQuery()
                 ->where('user_id', $user->id)
-                ->where('client_id', $clientId)
+                ->when($clientId !== null, fn (Builder $query) => $query->where('client_id', $clientId))
                 ->pluck('id');
 
             Passport::token()->newQuery()->whereIn('id', $tokenIds)->update(['revoked' => true]);
             Passport::refreshToken()->newQuery()->whereIn('access_token_id', $tokenIds)->update(['revoked' => true]);
             Passport::authCode()->newQuery()
                 ->where('user_id', $user->id)
-                ->where('client_id', $clientId)
+                ->when($clientId !== null, fn (Builder $query) => $query->where('client_id', $clientId))
                 ->update(['revoked' => true]);
         });
-
-        return true;
     }
 
     private function liveTokens(User $user): Builder

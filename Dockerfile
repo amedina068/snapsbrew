@@ -5,6 +5,7 @@
 #   - the queue worker (queue:work, or Horizon when QUEUE_CONNECTION=redis)
 #   - the scheduler (schedule:work)
 #   - a headless Chromium that stays warm for the renders
+#   - the render proxy, which keeps that Chromium away from internal addresses
 #   - Caddy with automatic HTTPS, only when APP_DOMAIN is set
 #
 # The volume /data holds the SQLite database, the app key, the uploads and the
@@ -91,6 +92,16 @@ COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=caddy /usr/bin/caddy /usr/local/bin/caddy
 COPY deploy/docker/Caddyfile /etc/caddy/Caddyfile
 
+# Write the hidden URLs of access-log.conf to the access log. The build stops if
+# the log format of the base image changes.
+COPY deploy/docker/access-log.conf /etc/nginx/conf.d/access-log.conf
+RUN sed -i \
+        -e 's|"$request" |"$request_method $logged_uri $server_protocol" |' \
+        -e 's|"$http_referer"|"$logged_referer"|' \
+        /etc/nginx/nginx.conf.template \
+    && grep -q '"$request_method $logged_uri $server_protocol"' /etc/nginx/nginx.conf.template \
+    && grep -q '"$logged_referer"' /etc/nginx/nginx.conf.template
+
 # The image entrypoint runs these scripts at start, before s6 starts the
 # services: 05 prepares /data, 50 (serversideup) runs the migrations, and 60
 # creates the Passport keys.
@@ -99,12 +110,12 @@ COPY --chmod=755 deploy/docker/entrypoint.d/ /etc/entrypoint.d/
 # The s6 services. Each one depends on "base". The ready service prints the
 # last lines of the boot log, so it starts after the other services.
 COPY --chmod=755 deploy/docker/s6-rc.d/ /etc/s6-overlay/s6-rc.d/
-RUN for service in snapsbrew-queue snapsbrew-scheduler snapsbrew-chromium snapsbrew-caddy snapsbrew-ready; do \
+RUN for service in snapsbrew-queue snapsbrew-scheduler snapsbrew-render-proxy snapsbrew-chromium snapsbrew-caddy snapsbrew-ready; do \
         mkdir -p "/etc/s6-overlay/s6-rc.d/${service}/dependencies.d" \
         && touch "/etc/s6-overlay/s6-rc.d/${service}/dependencies.d/base" \
         && touch "/etc/s6-overlay/user-bundles.d/user/contents.d/${service}"; \
     done \
-    && for service in nginx php-fpm snapsbrew-queue snapsbrew-scheduler snapsbrew-chromium; do \
+    && for service in nginx php-fpm snapsbrew-queue snapsbrew-scheduler snapsbrew-render-proxy snapsbrew-chromium; do \
         touch "/etc/s6-overlay/s6-rc.d/snapsbrew-ready/dependencies.d/${service}"; \
     done \
     && mkdir -p /data /var/www/.cache/fontconfig \
@@ -138,6 +149,7 @@ ENV APP_NAME=Snapsbrew \
     MEDIA_DISK=public \
     RENDER_DRIVER=browsershot \
     BROWSERSHOT_INSTANCE=http://127.0.0.1:9222 \
+    BROWSERSHOT_PROXY=http://127.0.0.1:3128 \
     BROWSERSHOT_CHROME_PATH=/usr/lib/chromium/chromium-headless-shell \
     RENDER_ASSET_URL=http://127.0.0.1:8080 \
     AUTORUN_ENABLED=true \

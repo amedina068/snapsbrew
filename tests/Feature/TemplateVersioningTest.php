@@ -324,7 +324,7 @@ class TemplateVersioningTest extends TestCase
     {
         // T-707: prove the contract at the render boundary, not just the model.
         Storage::fake('public');
-        $this->app->bind(SnapRenderer::class, FakeRenderer::class);
+        $fake = $this->app->instance(SnapRenderer::class, new FakeRenderer);
 
         $user = $this->actingUser();
         $template = $this->template($user, '[{"key":"k","type":"text","properties":[{"name":"textContent","value":"PUBLISHED"}]}]');
@@ -335,11 +335,11 @@ class TemplateVersioningTest extends TestCase
             'layers' => '[{"key":"k","type":"text","properties":[{"name":"textContent","value":"DRAFTEDIT"}]}]',
         ])->save();
 
-        $snap = app(SnapService::class)->create(
+        app(SnapService::class)->create(
             $template->fresh(), [], 'image', false, null, $user->id, $user->company_id
         );
 
-        $content = $snap->fresh()->content;
+        $content = $fake->lastDocument();
         $this->assertStringContainsString('PUBLISHED', $content);
         $this->assertStringNotContainsString('DRAFTEDIT', $content);
     }
@@ -376,7 +376,7 @@ class TemplateVersioningTest extends TestCase
 
         (new ProcessSnap($snap))->handle();
 
-        $rendered = $snap->fresh()->content;
+        $rendered = $fake->lastDocument();
         $this->assertStringContainsString('QUEUED', $rendered);
         $this->assertStringNotContainsString('MUTATED', $rendered);
         $this->assertSame(640, $fake->screenshotCalls[0]['width']);

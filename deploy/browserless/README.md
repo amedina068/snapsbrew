@@ -58,6 +58,7 @@ RENDER_DRIVER=browserless
 BROWSERLESS_URL=http://127.0.0.1:3000      # or http://browserless:3000 if app is in compose
 BROWSERLESS_TOKEN=<same token as above>
 BROWSERLESS_TIMEOUT=15                      # seconds, 3 attempts must fit in 60
+BROWSERLESS_PROXY=http://<app address>:3128 # the render proxy, read "The render proxy" in deploy/README.md
 ```
 
 `BROWSERLESS_URL` host:
