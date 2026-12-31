@@ -37,6 +37,7 @@ This file lists the changes to the code for each release. The release notes for 
 - A new account gets a copy of the `[Onboarding] Showcase` template. This copy now gets a published version and a queued `GenerateTemplatePreview` job, as a starter template does. Before, the copy had no published version and no preview image, and the template list showed "The preview is on its way." for it with no end.
 - The **Font family** list of the template editor shows the font of the selected text layer. Before, it showed `ABeeZee`, the first font of the list, for each text layer. `SbEditorSelect` compared the `value` key of each option, but the font options use the key `family`.
 - In the Docker image, Chromium keeps the fontconfig cache in `/var/www/.cache/fontconfig`. The build fills this folder with `fc-cache`. The check `fonts_cache` of `snapsbrew:doctor` reads the same folder and now reports `ok`.
+- The **Forgot your password?** and **Reset password** pages have the look of the sign-in page and show the name of the app. Before, they showed the Laravel logo.
 - The app is easier to read and to use with a keyboard or a screen reader. The coral buttons and small coral text are a little darker, so their contrast passes WCAG AA. The sign-in, sign-up, setup and password pages have a page title or a main heading. The code blocks and the wide tables of the documentation scroll with the keyboard. The API reference does not scroll to the side on a phone.
 
 ## [0.1.0] - 2026-11-25
