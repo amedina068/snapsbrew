@@ -46,7 +46,7 @@ class CreateTemplateTool extends Tool
             return ToolError::templatesNotAllowed();
         }
 
-        $template = Template::create([
+        $template = new Template([
             'user_id' => $user->id,
             'company_id' => $user->company_id,
             'title' => $validated['title'],
@@ -56,7 +56,7 @@ class CreateTemplateTool extends Tool
             'layers' => json_encode($validated['layers'] ?? []),
         ]);
 
-        $template->generatePreviewImage();
+        $template->saveWithPreview();
 
         return Response::text(json_encode([
             'id' => $template->uuid,

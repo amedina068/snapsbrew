@@ -123,7 +123,7 @@ class TemplateController extends Controller
 
         $preset = TemplateSizes::find($validated['size'] ?? null);
 
-        $template = Template::create(self::withSize($preset, [
+        $template = new Template(self::withSize($preset, [
             'user_id' => Auth::id(),
             'company_id' => Auth::user()->company_id,
             'title' => $validated['title'],
@@ -136,7 +136,7 @@ class TemplateController extends Controller
             'groups' => isset($validated['groups']) ? json_encode($validated['groups']) : null,
         ]));
 
-        $template->generatePreviewImage();
+        $template->saveWithPreview();
 
         return ApiResponse::data(self::summaryFields($template), 'Template created successfully');
     }
