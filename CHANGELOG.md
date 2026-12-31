@@ -24,6 +24,7 @@ This file lists the changes to the code for each release. The release notes for 
 ### Security
 
 - The Composer packages with published security advisories are updated: `egulias/email-validator`, `league/commonmark`, `nesbot/carbon` and `nette/utils`. `spatie/browsershot` 5.6.0 starts Node with no shell. If you run Snapsbrew from the source, run `composer install` after the update.
+- The Composer package `spomky-labs/cbor-php` has a new version, because it has a published security advisory. Snapsbrew has no passkey sign-in, so it does not use the affected code.
 
 ### Fixed
 
