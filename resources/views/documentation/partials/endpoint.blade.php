@@ -109,7 +109,7 @@
     {{-- Notes --}}
     @foreach ($endpoint['notes'] ?? [] as $note)
       <p class="mt-4 flex gap-2.5 border-l-[3px] border-atomic-mustard pl-4 text-atomic-ink">
-        <span aria-hidden="true">✦</span><span>{{ $note }}</span>
+        <span aria-hidden="true">✦</span><span class="min-w-0 wrap-anywhere">{{ $note }}</span>
       </p>
     @endforeach
   </div>
