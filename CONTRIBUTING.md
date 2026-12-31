@@ -27,6 +27,7 @@ npm run build
 - `composer lint` runs `vendor/bin/pint --test`. To correct the code style, run `vendor/bin/pint`.
 - `npm run test:e2e` runs the Playwright end-to-end suite in `tests/e2e`. Run `npx playwright install chromium` one time first. The suite starts its own server and needs no `.env` and no outside service. [tests/e2e/README.md](tests/e2e/README.md) tells you how it works.
 - `npm run test:unit` runs the Vitest unit tests in `tests/js` in jsdom. The tests cover the Vuex store, `LayersImporter` and Vue components. They need no server and no browser.
+- `bash tests/install/installer-test.sh` runs the installer tests. They use stub commands, so they need no Docker. If you change `install.sh`, also run `shellcheck install.sh`.
 
 The tests write the files of the `public` disk to `storage/framework/testing`, not to `storage/app/public`. A test run does not touch the media of your local instance.
 
@@ -37,6 +38,7 @@ The CI (`.github/workflows/ci.yml`) runs these jobs:
 | Frontend build | `npm ci` and `npm run build` |
 | JavaScript tests (Vitest) | `npm ci` and `npm run test:unit` |
 | Code style (Pint) | `vendor/bin/pint --test` |
+| Installer (ShellCheck and tests) | `shellcheck` on `install.sh` and its tests, and `bash tests/install/installer-test.sh` |
 | Static analysis (Larastan) | `composer analyse` finds no error that is not in `phpstan-baseline.neon` |
 | API files | `composer api-docs` makes no change in `docs/api` |
 | PHP 8.3 and PHP 8.4 | `php artisan migrate:fresh` on an empty database, `vendor/bin/phpunit` and `composer audit --no-dev` |
