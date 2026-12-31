@@ -1,6 +1,7 @@
-// Starts an image with the first `docker run` command of the README, creates
-// the owner, and saves a template in the editor with a real browser. The test
-// changes only the name of the image, so it finds a default that does not work.
+// Starts an image with the first `docker run` command of the README. Then it
+// creates the owner, saves a starter template in the editor and makes a snap,
+// all with a real browser. The test changes only the name of the image, so it
+// finds a default that does not work.
 //
 //   docker build -t snapsbrew:test .
 //   node tests/docker/readme-command.mjs snapsbrew:test
@@ -68,10 +69,13 @@ try {
   await page.waitForURL(url => !url.pathname.startsWith('/setup'))
   console.log('ok    the setup page creates the owner')
 
-  // A template of the setup has a v2 document, and the editor cannot save it.
-  // So the test makes a new template, as a person does.
-  await page.goto(`${origin}/templates/new`)
-  await page.getByRole('button', { name: /^Use / }).first().click()
+  // The setup page adds the starter templates.
+  const starter = page.getByRole('link', { name: 'Starter: Link preview' }).first()
+  await expect(async () => {
+    await page.goto(`${origin}/templates`)
+    await expect(starter).toBeVisible({ timeout: 1000 })
+  }).toPass({ timeout: 90_000 })
+  await starter.click()
   await page.waitForURL(/\/templates\/[0-9a-f-]{36}$/)
   const template = page.url()
   await page.goto(`${template}/editor`)
@@ -90,7 +94,12 @@ try {
 
   await page.reload()
   await expect(page.getByRole('button', { name: newTitle, exact: true })).toBeVisible()
-  console.log('ok    the editor saves a template, and the change is there after a reload')
+  console.log('ok    the editor saves a starter template, and the change is there after a reload')
+
+  await page.goto(`${template}/generate`)
+  await page.getByRole('button', { name: 'Generate snap' }).click()
+  await expect(page.getByAltText('Generated snap').first()).toBeVisible({ timeout: 90_000 })
+  console.log('ok    the starter template makes a snap')
 } catch (error) {
   console.log(logs().split('\n').slice(-60).join('\n'))
   throw error

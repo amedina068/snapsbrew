@@ -83,7 +83,7 @@ class StarterTemplatesCommandTest extends TestCase
             $this->assertSame([$width, $height], [(int) $template->width, (int) $template->height], $title);
             $this->assertNotNull($template->publishedVersion, "{$title} is not published.");
             $this->assertFalse($template->hasUnpublishedEdits(), $title);
-            $this->assertSame(2, $template->editor_schema_version, $title);
+            $this->assertNull($template->editor_schema_version, $title);
             $this->assertTrue($template->hasMedia('preview'), "{$title} has no preview image.");
         }
     }
@@ -161,7 +161,7 @@ class StarterTemplatesCommandTest extends TestCase
     }
 
     #[DataProvider('starterTitles')]
-    public function test_each_template_has_the_expected_layers_in_the_draft_the_version_and_the_editor_document(string $title)
+    public function test_each_template_has_the_expected_layers_in_the_draft_and_the_version(string $title)
     {
         $owner = $this->userInNewCompany(['is_owner' => true]);
         $this->artisan('snapsbrew:starter-templates')->assertSuccessful();
@@ -171,20 +171,44 @@ class StarterTemplatesCommandTest extends TestCase
 
         $this->assertSame($expected, array_column(json_decode($template->layers, true), 'key'));
         $this->assertSame($expected, array_column(json_decode($template->publishedVersion->layers, true), 'key'));
-        $this->assertSame($expected, array_column($template->editor_document['layers'], 'key'));
-        $this->assertSame([], $template->editor_document['groups']);
     }
 
     #[DataProvider('starterTitles')]
-    public function test_the_editor_document_passes_the_preflight(string $title)
+    public function test_the_browser_editor_opens_and_saves_each_template(string $title)
+    {
+        $owner = $this->userInNewCompany(['is_owner' => true]);
+        $this->artisan('snapsbrew:starter-templates')->assertSuccessful();
+        $template = $this->starterTemplates($owner)->get($title);
+
+        $this->actingAs($owner)->get("/templates/{$template->uuid}/editor")->assertOk()->assertSee('<sc-editor ', false);
+
+        // The same body as TemplateActions.vue.
+        $layers = json_decode($template->layers, true);
+        $layers[0]['title'] = 'Changed';
+        $this->patchJson("/api/v1/templates/{$template->id}", [
+            'title' => $title,
+            'layers' => $layers,
+            'groups' => [],
+            'width' => $template->width,
+            'height' => $template->height,
+        ])->assertOk();
+
+        $this->assertSame('Changed', json_decode($template->fresh()->layers, true)[0]['title']);
+    }
+
+    #[DataProvider('starterTitles')]
+    public function test_the_design_passes_the_preflight_of_an_editor_document(string $title)
     {
         $owner = $this->userInNewCompany(['is_owner' => true]);
         $this->artisan('snapsbrew:starter-templates')->assertSuccessful();
 
         $template = $this->starterTemplates($owner)->get($title);
 
-        $this->assertSame([], app(EditorPreflight::class)->inspect($template->editor_document));
-        $this->assertSame([], app(EditorPreflight::class)->inspect($template->publishedVersion->editor_document));
+        foreach ([$template->layers, $template->publishedVersion->layers] as $layers) {
+            $document = ['schema_version' => 2, 'layers' => json_decode($layers, true), 'groups' => []];
+
+            $this->assertSame([], app(EditorPreflight::class)->inspect($document));
+        }
     }
 
     #[DataProvider('starterTitles')]

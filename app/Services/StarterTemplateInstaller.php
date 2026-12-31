@@ -8,7 +8,6 @@ use App\Support\StarterTemplates;
 use App\Support\TemplateSizes;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
 use Throwable;
@@ -16,10 +15,11 @@ use Throwable;
 /**
  * Adds the starter templates to the company of a user.
  *
- * Each template goes through the same steps as a template from the editor
- * or the MCP tools. TemplateDocumentService validates and stores the editor
- * document. TemplateVersioning publishes it. Template::generatePreviewImage()
- * renders the preview through the configured renderer.
+ * Each template has the format that the browser editor saves: layers and
+ * groups, with no v2 editor document. The browser editor cannot save a
+ * template that has a v2 editor document. TemplateVersioning publishes the
+ * template. Template::generatePreviewImage() renders the preview through the
+ * configured renderer.
  *
  * The installer is idempotent. It finds a starter template by its title in
  * the company, and it skips a title that already exists. A starter template
@@ -28,7 +28,6 @@ use Throwable;
 class StarterTemplateInstaller
 {
     public function __construct(
-        private TemplateDocumentService $documents,
         private TemplateVersioning $versioning,
     ) {}
 
@@ -99,25 +98,16 @@ class StarterTemplateInstaller
         $size = TemplateSizes::find($definition['size'])
             ?? throw new InvalidArgumentException("The size preset {$definition['size']} does not exist.");
 
-        $template = DB::transaction(function () use ($user, $definition, $size) {
-            $template = Template::create([
-                'user_id' => $user->id,
-                'company_id' => $user->company_id,
-                'title' => $definition['title'],
-                'width' => $size['width'],
-                'height' => $size['height'],
-                'size' => $size['value'],
-                'layers' => json_encode($definition['layers'], JSON_THROW_ON_ERROR),
-            ]);
-
-            $this->documents->replace($template, 0, [
-                'schema_version' => 2,
-                'layers' => $definition['layers'],
-                'groups' => [],
-            ]);
-
-            return $template->fresh();
-        });
+        $template = Template::create([
+            'user_id' => $user->id,
+            'company_id' => $user->company_id,
+            'title' => $definition['title'],
+            'width' => $size['width'],
+            'height' => $size['height'],
+            'size' => $size['value'],
+            'layers' => json_encode($definition['layers'], JSON_THROW_ON_ERROR),
+            'groups' => json_encode([]),
+        ])->fresh();
 
         // Publish writes the version, then dispatches the job that renders its
         // preview. On the sync queue that job runs inside this call, so a
