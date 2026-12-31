@@ -39,6 +39,14 @@
   const layoutTitle = computed(() => store.state.layoutTitle)
   const layoutHeight = computed(() => store.state.layoutHeight)
 
+  const currentContent = () => JSON.stringify({
+    title: layoutTitle.value,
+    layers: layers.value,
+    groups: groups.value,
+    width: layoutWidth.value,
+    height: layoutHeight.value,
+  })
+
   const updateTemplate = (toggleLoading = true) => {
     // Never persist a template with invalid layer content (e.g. a barcode whose
     // value doesn't match its symbology) — it would render broken.
@@ -48,15 +56,12 @@
     if (toggleLoading) {
       loading.value = true
     }
-    return axios.patch(`/api/v1/templates/${templateId.value}`, {
-      title: layoutTitle.value,
-      layers: layers.value,
-      groups: groups.value,
-      width: layoutWidth.value,
-      height: layoutHeight.value,
-    })
+    const content = currentContent()
+    return axios.patch(`/api/v1/templates/${templateId.value}`, JSON.parse(content))
       .then(response => {
-        store.commit('setDirty', false)
+        // A person can edit while the request runs. The save does not have
+        // that edit, so the template still has unsaved changes.
+        store.commit('setDirty', currentContent() !== content)
         saveError.value = null
         return response
       })

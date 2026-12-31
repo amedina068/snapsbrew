@@ -110,6 +110,8 @@ const onSaveFailed = () => {
 // Native beforeunload covers hard exits (refresh, tab close, external links)
 // that we can't intercept — but only warn when there are actual changes.
 const beforeUnloadHandler = event => {
+  // A text field sends its edit on blur, and a reload does not blur the field.
+  document.activeElement?.blur()
   if (!isDirty.value) {
     return
   }

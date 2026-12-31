@@ -1,3 +1,6 @@
+import freeLayerKey from './libs/freeLayerKey'
+import uniqueId from './libs/uniqueId'
+
 const REQUIRED_PROPERTIES = {
   default: [
     {name: 'backgroundType', value: 'color'},
@@ -62,7 +65,32 @@ export default class LayersImporter {
   // `type` — without those a layer is invisible and unselectable. Backfilling
   // here fixes both existing and future externally-created templates on load.
   import() {
-    return this.layers.map((layer, index) => this.normalizeLayer(layer, index))
+    return this.withUniqueIds(this.withKeys(this.layers).map((layer, index) => this.normalizeLayer(layer, index)))
+  }
+
+  // Gives a free key to each layer that has no key. A saved key does not change.
+  withKeys(layers) {
+    const keyed = [...layers]
+    layers.forEach((layer, index) => {
+      if (layer.key == null) {
+        keyed[index] = { ...layer, key: freeLayerKey(keyed, index + 1), title: layer.title ?? `Layer ${index + 1}` }
+      }
+    })
+
+    return keyed
+  }
+
+  // An older editor could give two layers the same id, and an edit then went to
+  // the first one. The first layer keeps the id. The render and the API find a
+  // layer by its key, so a new id does not change the image.
+  withUniqueIds(layers) {
+    const used = new Set()
+
+    return layers.map(layer => {
+      const id = used.has(String(layer.id)) ? uniqueId('id') : layer.id
+      used.add(String(id))
+      return { ...layer, id }
+    })
   }
 
   normalizeLayer(layer, index) {
@@ -75,6 +103,7 @@ export default class LayersImporter {
       }
       return property
     })
+    this.renameShadow(properties)
     const type = layer.type ?? this.inferType(properties)
 
     // The editor paints a layer's background from `backgroundType`. External
@@ -96,15 +125,30 @@ export default class LayersImporter {
       .filter(required => properties.findIndex(property => property.name == required.name) < 0)
 
     return {
-      id: layer.id ?? `id-${layer.key ?? 'layer'}-${index}`,
-      key: layer.key ?? `layer_${index + 1}`,
-      title: layer.title ?? layer.key ?? `Layer ${index + 1}`,
+      id: layer.id ?? `id-${layer.key}-${index}`,
+      key: layer.key,
+      title: layer.title ?? layer.key,
       type,
       visible: layer.visible ?? true,
       locked: layer.locked ?? false,
       // Nullable group membership (F7). Absent ⇒ ungrouped (back-compat).
       groupId: layer.groupId ?? null,
       properties: [...properties, ...requiredProperties],
+    }
+  }
+
+  // An older editor saved the shadow as "shadow-sm" and its blur as "blur-sm".
+  // The renderer reads "shadow" and "blur" (LayerBuilder.php).
+  renameShadow(properties) {
+    const index = properties.findIndex(property => property.name === 'shadow-sm')
+    if (index < 0) {
+      return
+    }
+
+    const [{ value }] = properties.splice(index, 1)
+    if (value && !properties.some(property => property.name === 'shadow')) {
+      const { 'blur-sm': blur = value.blur, ...shadow } = value
+      properties.push({ name: 'shadow', value: { ...shadow, blur } })
     }
   }
 

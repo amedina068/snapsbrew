@@ -1,6 +1,6 @@
 <footer class="bg-atomic-ink">
   <div class="h-3 w-full" aria-hidden="true"
-       style="background:repeating-linear-gradient(-45deg,#f0573f 0 22px,#f5ecd7 22px 44px);"></div>
+       style="background:repeating-linear-gradient(-45deg,#ef5138 0 22px,#f5ecd7 22px 44px);"></div>
 
   <div class="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-10 sm:flex-row sm:items-center sm:justify-between lg:px-8">
     <a href="/" class="flex items-center gap-2">

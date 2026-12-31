@@ -35,7 +35,6 @@
       <div
         role="button"
         tabindex="0"
-        aria-label="Choose a spreadsheet to upload"
         class="focus-ring relative flex flex-col items-center gap-3 rounded-xl px-6 py-10 text-center ring-2 transition-colors sm:flex-row sm:text-left"
         :class="[
           isDragging ? 'bg-rose-50 ring-rose-400' : 'bg-slate-50 ring-slate-200 hover:ring-slate-300',

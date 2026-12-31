@@ -56,7 +56,7 @@
       @unless ($loop->first)
         <hr class="border-t-[3px] border-atomic-ink/15">
       @endunless
-      @include('documentation.partials.endpoint', ['endpoint' => $endpoint])
+      @include('documentation.partials.endpoint', ['endpoint' => $endpoint, 'headingLevel' => 2])
     @endforeach
   </div>
 </x-documentation-layout>
