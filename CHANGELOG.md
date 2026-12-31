@@ -26,6 +26,7 @@ This file lists the changes to the code for each release. The release notes for 
 
 ### Fixed
 
+- The installer tells you when your user cannot use Docker, and gives the fix. Before, it said that the Docker daemon did not answer.
 - A company that has active users always keeps an active owner. **Admin > Users** refuses to deactivate the last active owner of such a company. **Account > Users** refuses to make the last active owner a member. A deactivated owner does not count as an owner for these rules.
 - The `company_role` migration skips a deactivated founder. It makes the active user with the lowest id the owner. A delete of the last owner also makes the oldest active user the owner.
 
