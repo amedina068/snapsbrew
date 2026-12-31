@@ -949,6 +949,15 @@ paths:
                   height: 630
                   created_at: '2026-05-01T12:00:00Z'
                 message: 'Template created successfully'
+        400:
+          description: 'The request body is not a valid JSON object. Nothing was changed.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidJson'
+              example:
+                message: 'The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.'
+                code: invalid_json
         401:
           description: 'Missing or invalid token.'
           content:
@@ -1291,6 +1300,15 @@ paths:
                   height: 630
                   created_at: '2026-05-01T12:00:00Z'
                 message: 'Template updated successfully'
+        400:
+          description: 'The request body is not a valid JSON object. Nothing was changed.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidJson'
+              example:
+                message: 'The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.'
+                code: invalid_json
         401:
           description: 'Missing or invalid token.'
           content:
@@ -1708,6 +1726,15 @@ paths:
                           value: 700
                   groups: []
                 revision: 5
+        400:
+          description: 'The request body is not a valid JSON object. Nothing was changed.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidJson'
+              example:
+                message: 'The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.'
+                code: invalid_json
         401:
           description: 'Missing or invalid token.'
           content:
@@ -1840,6 +1867,15 @@ paths:
                   layers: []
                   groups: []
                 revision: 5
+        400:
+          description: 'The request body is not a valid JSON object. Nothing was changed.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidJson'
+              example:
+                message: 'The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.'
+                code: invalid_json
         401:
           description: 'Missing or invalid token.'
           content:
@@ -2350,6 +2386,15 @@ paths:
                   width: 1330
                   height: 780
                   created_at: '2026-05-01T12:00:00Z'
+        400:
+          description: 'The request body is not a valid JSON object. Nothing was changed.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidJson'
+              example:
+                message: 'The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.'
+                code: invalid_json
         401:
           description: 'Missing or invalid token.'
           content:
@@ -2621,6 +2666,15 @@ paths:
                 template_id: 141e8454-8aa1-420a-bd0b-18a85ba949a2
                 template_title: 'Launch card'
                 created_at: '2026-05-01T12:00:00Z'
+        400:
+          description: 'The request body is not a valid JSON object. Nothing was changed.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidJson'
+              example:
+                message: 'The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.'
+                code: invalid_json
         401:
           description: 'Missing or invalid token.'
           content:
@@ -2823,6 +2877,15 @@ paths:
                 failed: 0
                 canceled: 0
                 status_url: 'https://app.example.com/api/v1/snaps/batches/7c1f2a9e-0b44-4a1e-9f2b-5d3c8e1a7b60'
+        400:
+          description: 'The request body is not a valid JSON object. Nothing was changed.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidJson'
+              example:
+                message: 'The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.'
+                code: invalid_json
         401:
           description: 'Missing or invalid token.'
           content:
@@ -3555,6 +3618,15 @@ paths:
                   id: 1
                   name: Launch
                   slug: launch
+        400:
+          description: 'The request body is not a valid JSON object. Nothing was changed.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidJson'
+              example:
+                message: 'The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.'
+                code: invalid_json
         401:
           description: 'Missing or invalid token.'
           content:
@@ -3628,7 +3700,7 @@ paths:
           schema:
             type: string
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
@@ -3638,7 +3710,9 @@ paths:
                   type: array
                   items:
                     type: integer
-                  description: 'Tag IDs to attach. Replaces the existing set. Rules: array.'
+                  description: 'Tag IDs to attach. Replaces the existing set. Send `[]` to remove all the tags. If the field is absent, the answer is 422 and the tags do not change. Rules: present, array.'
+              required:
+                - tag_ids
             example:
               tag_ids:
                 - 1
@@ -3655,6 +3729,15 @@ paths:
                     id: 1
                     name: Launch
                     slug: launch
+        400:
+          description: 'The request body is not a valid JSON object. Nothing was changed.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidJson'
+              example:
+                message: 'The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.'
+                code: invalid_json
         401:
           description: 'Missing or invalid token.'
           content:
@@ -4506,6 +4589,22 @@ components:
           description: 'What went wrong.'
       required:
         - message
+    InvalidJson:
+      type: object
+      description: 'A 400 error. The request body is not a valid JSON object. The server read no field and changed nothing.'
+      properties:
+        message:
+          type: string
+          description: 'What went wrong and what to do.'
+        code:
+          type: string
+          enum:
+            - invalid_json
+          description: 'Always `invalid_json`.'
+      required:
+        - message
+        - code
+      additionalProperties: false
     InternalError:
       type: object
       description: 'A 500 error. The server could not complete the request. The body holds no detail of the cause. Quote the `X-Request-Uuid` header in a support ticket.'

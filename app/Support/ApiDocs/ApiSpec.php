@@ -337,6 +337,14 @@ class ApiSpec
                     ['name' => 'message', 'type' => 'string', 'required' => true, 'description' => 'What went wrong.'],
                 ],
             ],
+            'InvalidJson' => [
+                'description' => 'A 400 error. The request body is not a valid JSON object. The server read no field and changed nothing.',
+                'additionalProperties' => false,
+                'fields' => [
+                    ['name' => 'message', 'type' => 'string', 'required' => true, 'description' => 'What went wrong and what to do.'],
+                    ['name' => 'code', 'type' => 'string', 'required' => true, 'schema' => ['type' => 'string', 'enum' => ['invalid_json']], 'description' => 'Always `invalid_json`.'],
+                ],
+            ],
             'InternalError' => [
                 'description' => 'A 500 error. The server could not complete the request. The body holds no detail of the cause. Quote the `X-Request-Uuid` header in a support ticket.',
                 'additionalProperties' => false,
@@ -416,7 +424,10 @@ class ApiSpec
             self::groupEmbeddedForms(),
         ];
 
-        return self::localize(array_map(self::withTokenErrors(...), $groups));
+        return self::localize(array_map(
+            fn (array $group) => self::withInvalidJsonError(self::withTokenErrors($group)),
+            $groups,
+        ));
     }
 
     /**
@@ -443,6 +454,31 @@ class ApiSpec
                     $group['endpoints'][$index]['responses'][] = $error;
                 }
             }
+        }
+
+        return $group;
+    }
+
+    /**
+     * `RejectInvalidJson` sits on the `api` group, so each bearer route that
+     * takes a JSON body can answer 400.
+     */
+    private static function withInvalidJsonError(array $group): array
+    {
+        foreach ($group['endpoints'] as $index => $endpoint) {
+            if ($endpoint['auth'] !== 'bearer' || ($endpoint['body']['contentType'] ?? null) !== 'application/json') {
+                continue;
+            }
+
+            $group['endpoints'][$index]['responses'][] = [
+                'status' => 400,
+                'description' => 'The request body is not a valid JSON object. Nothing was changed.',
+                'schema' => ['$ref' => 'InvalidJson'],
+                'example' => [
+                    'message' => 'The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.',
+                    'code' => 'invalid_json',
+                ],
+            ];
         }
 
         return $group;
@@ -1868,7 +1904,7 @@ class ApiSpec
                     'body' => [
                         'contentType' => 'application/json',
                         'fields' => [
-                            ['name' => 'tag_ids', 'type' => 'integer[]', 'required' => false, 'rules' => 'array', 'description' => 'Tag IDs to attach. Replaces the existing set.'],
+                            ['name' => 'tag_ids', 'type' => 'integer[]', 'required' => true, 'rules' => 'present, array', 'description' => 'Tag IDs to attach. Replaces the existing set. Send `[]` to remove all the tags. If the field is absent, the answer is 422 and the tags do not change.'],
                             ['name' => 'tag_ids.*', 'type' => 'integer', 'required' => false, 'rules' => 'integer, exists tags.id scoped to company', 'description' => 'Each ID must belong to your company.'],
                         ],
                     ],
