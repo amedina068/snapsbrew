@@ -2,7 +2,9 @@
 
 namespace Tests\Unit\Config;
 
+use Illuminate\Http\Request;
 use Laravel\Horizon\HorizonServiceProvider;
+use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -73,6 +75,40 @@ class ZeroConfigRuntimeTest extends TestCase
         $this->setEnv('APP_DOMAIN', 'snaps.example.test');
 
         $this->assertContains('snaps.example.test', $this->configFile('sanctum')['stateful']);
+    }
+
+    public static function statefulCases(): array
+    {
+        return [
+            'the README command' => [null, ['localhost:8080'], ['localhost:9000', 'evil.example.test']],
+            'another port' => ['http://localhost:9000', ['localhost:9000'], ['localhost:8080']],
+            'an address of the local network' => ['http://192.168.1.20:8080', ['192.168.1.20:8080'], ['192.168.1.21:8080', 'localhost:8080']],
+            'https behind a proxy' => ['https://snaps.example.test', ['snaps.example.test'], ['snaps.example.test.evil.test', 'evil.example.test']],
+        ];
+    }
+
+    /**
+     * Sanctum reads the Referer to decide if a request can use the session.
+     */
+    #[DataProvider('statefulCases')]
+    public function test_only_the_address_of_the_install_can_use_the_session_on_the_api(?string $url, array $accepted, array $refused)
+    {
+        $this->setEnv('APP_URL', $url);
+        config(['sanctum.stateful' => $this->configFile('sanctum')['stateful']]);
+        $scheme = parse_url($url ?? 'http://localhost', PHP_URL_SCHEME);
+
+        foreach ([...array_fill_keys($accepted, true), ...array_fill_keys($refused, false)] as $host => $expected) {
+            $request = Request::create("{$scheme}://{$host}/api/v1/media", server: ['HTTP_REFERER' => "{$scheme}://{$host}/templates"]);
+
+            $this->assertSame($expected, EnsureFrontendRequestsAreStateful::fromFrontend($request), $host);
+        }
+    }
+
+    public function test_an_empty_list_of_stateful_domains_uses_the_default()
+    {
+        $this->setEnv('SANCTUM_STATEFUL_DOMAINS', '');
+
+        $this->assertContains('localhost:8080', $this->configFile('sanctum')['stateful']);
     }
 
     public function test_a_domain_trusts_the_caddy_of_the_container()

@@ -17,6 +17,8 @@ docker logs -f snapsbrew
 # Open the setup URL on the last line of the log.
 ```
 
+Open the app only at the address of `APP_URL`. The default is `http://localhost:8080`. At another address, the pages do not load their styles and scripts, and the editor does not start. For another host port or an address of your local network, set the address. For example, use `-p 9000:8080 -e APP_URL=http://localhost:9000`.
+
 You need no `.env` file, no keys and no database server. The setup page creates the owner account and adds six starter templates. Headless Chromium runs inside the container, so a render needs no outside service.
 
 Snapsbrew is a Laravel 13 app with a Vue 3 editor.

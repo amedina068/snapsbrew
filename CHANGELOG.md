@@ -35,6 +35,7 @@ This file lists the changes to the code for each release. The release notes for 
 - The API refuses a JSON body that it cannot read. It answers `400` with the code `invalid_json` and changes nothing. Before, it read broken JSON as an empty body, and `POST /v1/templates/{uuid}/tags` then removed all the tags of the template with a `200`.
 - `POST /v1/templates/{uuid}/tags` needs the field `tag_ids`. A request with no `tag_ids` gets a `422`. Before, it removed all the tags. To remove all the tags, send `"tag_ids": []`.
 - The `company_role` migration skips a deactivated founder. It makes the active user with the lowest id the owner. A delete of the last owner also makes the oldest active user the owner.
+- The template editor saves on an install that uses a port in its address, for example the `docker run` command of the README (`http://localhost:8080`). Before, each API request of the editor got a `401`, because `config/sanctum.php` used the host of `APP_URL` with no port. An empty `SANCTUM_STATEFUL_DOMAINS` uses the default.
 - The installer tells you when your user cannot use Docker, and gives the fix. Before, it said that the Docker daemon did not answer.
 
 - A batch keeps each item that has no `identifier` and no `variants`, for example `{}`. The snap shows the content of the template. Before, a batch with only such items got a `500`, and a batch with other items lost them with a `202` and no warning. This applies to `POST /v1/snaps/batches` and to the MCP tool `create-snaps-batch`.

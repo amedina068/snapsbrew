@@ -42,6 +42,7 @@ The CI (`.github/workflows/ci.yml`) runs these jobs:
 | Static analysis (Larastan) | `composer analyse` finds no error that is not in `phpstan-baseline.neon` |
 | API files | `composer api-docs` makes no change in `docs/api` |
 | PHP 8.3 and PHP 8.4 | `php artisan migrate:fresh` on an empty database, `vendor/bin/phpunit` and `composer audit --no-dev` |
+| README install (`.github/workflows/readme-command.yml`) | Builds the image, runs the `docker run` command of the README and saves a template in the editor. To run the same test: `node tests/docker/readme-command.mjs snapsbrew:test`. |
 | MySQL lane | A fixed list of MySQL-only tests against MySQL 8.4 |
 | E2E (Playwright) | `npm run test:e2e` in Chromium. If it fails, the job uploads the Playwright report. |
 | Docker image | Builds the image and starts it. To run the same test, build the image with `--build-arg APP_VERSION=1.2.3`, and then run `bash tests/docker/image-test.sh snapsbrew:test 1.2.3`. The job also upgrades an install from the last release: `bash tests/docker/upgrade-test.sh snapsbrew:test 1.2.3`. |
