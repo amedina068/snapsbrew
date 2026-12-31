@@ -1570,7 +1570,7 @@ class ApiSpec
                                     'identifier' => ['type' => 'string', 'nullable' => true, 'maxLength' => 191, 'description' => 'Your own name for this item.'],
                                     'variants' => ['type' => 'array', 'items' => ['$ref' => 'Variant'], 'description' => 'Per-layer content overrides for this item.'],
                                 ],
-                            ], 'required' => true, 'rules' => 'required, array, min:1, max:100', 'description' => 'One object per snap. Over 100 entries returns 422 and creates nothing.'],
+                            ], 'required' => true, 'rules' => 'required, array, min:1, max:100', 'description' => 'One object per snap. An empty object `{}` is one snap with the content of the template. Over 100 entries returns 422 and creates nothing.'],
                             ['name' => 'items[].variants', 'type' => 'array', 'required' => false, 'rules' => 'each image_url must be a public http or https address', 'description' => 'Per-layer content overrides for this item.'],
                             ['name' => 'items[].identifier', 'type' => 'string', 'required' => false, 'rules' => 'sometimes, nullable, string, max:191', 'description' => 'Your own name for this item. Defaults to item_1, item_2, and so on.'],
                             ['name' => 'title', 'type' => 'string', 'required' => false, 'rules' => 'sometimes, string, max:255', 'description' => 'A name for the batch, shown in the account. Defaults to "API batch".'],

@@ -35,6 +35,8 @@ This file lists the changes to the code for each release. The release notes for 
 - The `company_role` migration skips a deactivated founder. It makes the active user with the lowest id the owner. A delete of the last owner also makes the oldest active user the owner.
 - The installer tells you when your user cannot use Docker, and gives the fix. Before, it said that the Docker daemon did not answer.
 
+- A batch keeps each item that has no `identifier` and no `variants`, for example `{}`. The snap shows the content of the template. Before, a batch with only such items got a `500`, and a batch with other items lost them with a `202` and no warning. This applies to `POST /v1/snaps/batches` and to the MCP tool `create-snaps-batch`.
+- An item or a variant of a batch that is not an object gets a `422` that names it. Before, it got a `500`.
 - `snapsbrew:doctor --fix --json` keeps its output one JSON object when it creates the `public/storage` link or the Passport keys. Before, a caller that ran the command in the same process with `Artisan::call()` read the line of `storage:link` instead of the JSON object. The repair now runs `storage:link` and `passport:keys` with no output.
 - A new account gets a copy of the `[Onboarding] Showcase` template. This copy now gets a published version and a queued `GenerateTemplatePreview` job, as a starter template does. Before, the copy had no published version and no preview image, and the template list showed "The preview is on its way." for it with no end.
 - `GET /v1/templates` returns each page of the list. Before, the second page got a `500`, so the API could not list a template after the first 15.

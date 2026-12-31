@@ -2821,7 +2821,7 @@ paths:
                         items:
                           $ref: '#/components/schemas/Variant'
                         description: 'Per-layer content overrides for this item.'
-                  description: 'One object per snap. Over 100 entries returns 422 and creates nothing. Rules: required, array, min:1, max:100.'
+                  description: 'One object per snap. An empty object `{}` is one snap with the content of the template. Over 100 entries returns 422 and creates nothing. Rules: required, array, min:1, max:100.'
                 title:
                   type: string
                   description: 'A name for the batch, shown in the account. Defaults to "API batch". Rules: sometimes, string, max:255.'
