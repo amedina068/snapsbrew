@@ -7,12 +7,13 @@ import TemplateVersions from '../../../resources/js/components/TemplateVersions.
 
 let calls
 let saveStatus
+let invalidLayers
 
 // The two components of the editor topbar, with the real events between them.
 const mountTopbar = isDirty => {
   const store = createStore({
     state: { templateId: 7, isDirty, layers: [], groups: [], layoutTitle: 'Card', layoutWidth: 10, layoutHeight: 10 },
-    getters: { hasInvalidLayers: () => false },
+    getters: { hasInvalidLayers: () => invalidLayers },
     mutations: { setDirty: (state, value) => state.isDirty = value },
   })
 
@@ -29,6 +30,7 @@ const publish = async wrapper => {
 beforeEach(() => {
   calls = []
   saveStatus = 200
+  invalidLayers = false
   window.emitter = mitt()
   vi.stubGlobal('confirm', vi.fn(() => true))
   vi.stubGlobal('axios', {
@@ -62,6 +64,15 @@ describe('TemplateVersions', () => {
     expect(calls).toEqual(['save'])
     expect(wrapper.text()).toContain('Not published, because your changes are not saved.')
     expect(wrapper.text()).toContain('The template is not saved.')
+  })
+
+  it('says why when a layer is not valid', async () => {
+    invalidLayers = true
+    const wrapper = mountTopbar(true)
+    await publish(wrapper)
+
+    expect(calls).toEqual([])
+    expect(wrapper.get('[data-test="template-save-error"]').text()).toContain('a barcode value is invalid')
   })
 
   it('publishes with no save when there are no edits', async () => {
