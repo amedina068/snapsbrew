@@ -11,8 +11,8 @@ use App\Models\SnapImport;
 use App\Rules\SafeUrl;
 use App\Services\IdempotencyClaimer;
 use App\Services\SnapBatchService;
+use App\Support\BatchItems;
 use App\Support\IdempotencyRules;
-use App\Support\VariantRules;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -48,16 +48,14 @@ class CreateSnapsBatchTool extends Tool
             'type' => ['sometimes', 'in:image,pdf'],
             'format' => ['sometimes', 'in:png,jpeg,webp'],
             'transparent' => ['sometimes', 'boolean'],
-            'items' => ['required', 'array', 'min:1', 'max:'.SnapBatchService::MAX_ITEMS],
-            'items.*.identifier' => ['sometimes', 'nullable', 'string', 'max:191'],
-        ] + IdempotencyRules::rules() + VariantRules::rules('items.*.variants'), IdempotencyRules::messages());
+        ] + IdempotencyRules::rules() + BatchItems::rules(SnapBatchService::MAX_ITEMS), IdempotencyRules::messages());
 
         if (($validated['format'] ?? null) === 'jpeg' && $request->boolean('transparent')) {
             return ToolError::transparencyNotSupported();
         }
 
         $user = $request->user();
-        $items = $validated['items'];
+        $items = BatchItems::from($request->get('items'), $validated);
 
         $template = $this->companyTemplate($request, $validated['template_id']);
 

@@ -78,6 +78,23 @@ class McpSnapsBatchTest extends TestCase
         ]);
     }
 
+    public function test_an_empty_item_is_one_snap()
+    {
+        Bus::fake();
+        $user = $this->makeUser();
+        $template = $this->template($user);
+
+        SnapsbrewServer::actingAs($user)
+            ->tool(CreateSnapsBatchTool::class, [
+                'template_id' => $template->uuid,
+                'items' => [['identifier' => 'first'], [], ['identifier' => 'last']],
+            ])
+            ->assertOk()
+            ->assertSee('Batch started with 3 items');
+
+        $this->assertSame(['first', 'item_2', 'last'], Snap::query()->orderBy('id')->pluck('identifier')->all());
+    }
+
     // ---------------------------------------------------------------- create
 
     public function test_create_starts_a_batch_and_records_no_render_yet()
