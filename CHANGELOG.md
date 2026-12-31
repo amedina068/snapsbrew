@@ -26,6 +26,7 @@ This file lists the changes to the code for each release. The release notes for 
 
 ### Fixed
 
+- A form opens when a layer of its template has no `type`. The API accepts such a layer, but the form pages and the form submit answered `500`. The properties of the layer now give the type: `textContent` is a text field, `backgroundImage` is an image field and `backgroundColor` is a color field.
 - A company that has active users always keeps an active owner. **Admin > Users** refuses to deactivate the last active owner of such a company. **Account > Users** refuses to make the last active owner a member. A deactivated owner does not count as an owner for these rules.
 - The `company_role` migration skips a deactivated founder. It makes the active user with the lowest id the owner. A delete of the last owner also makes the oldest active user the owner.
 
