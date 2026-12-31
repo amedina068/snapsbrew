@@ -116,7 +116,9 @@ class TemplateController extends Controller
                 'required',
                 'integer',
                 Rule::exists('templates', 'id')->where(function ($query) {
-                    $query->whereNull('user_id')->orWhere('user_id', Auth::id());
+                    $query->whereNull('user_id')
+                        ->orWhere('user_id', Auth::id())
+                        ->when(Auth::user()->company_id, fn ($query, $companyId) => $query->orWhere('company_id', $companyId));
                 }),
             ],
         ]);
@@ -125,7 +127,7 @@ class TemplateController extends Controller
 
         $newTemplate = $duplicateTemplate->execute($template, Auth::user());
 
-        return redirect("templates/{$newTemplate->uuid}");
+        return redirect("templates/{$newTemplate->uuid}".($request->boolean('editor') ? '/editor' : ''));
     }
 
     public function destroy($templateUuid)

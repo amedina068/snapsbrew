@@ -16,6 +16,12 @@ class DuplicateTemplate
             // would point outside the new template and violate Snap's
             // composite source constraint when the first render is queued.
             'published_version_id' => null,
+            // A person edits the copy in the browser editor, and that editor
+            // cannot save a v2 editor document. `layers` and `groups` hold the
+            // same design, because each write of the document writes them too.
+            'editor_document' => null,
+            'editor_schema_version' => null,
+            'editor_revision' => null,
         ]);
 
         $newTemplate->save();
@@ -28,13 +34,9 @@ class DuplicateTemplate
 
     private function copyPreview(Template $source, Template $target): void
     {
-        $previewUrl = $source->previewImage;
-
-        if ($previewUrl) {
-            $target
-                ->addMediaFromUrl($previewUrl)
-                ->toMediaCollection('preview');
-        }
+        // Copy the file, not the URL. The server cannot always reach its own
+        // address, for example when the container has another port on the host.
+        $source->getFirstMedia('preview')?->copy($target, 'preview');
     }
 
     private function copyTags(Template $source, Template $target): void

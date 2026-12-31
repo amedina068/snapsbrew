@@ -15,6 +15,12 @@ class TemplateEditorController extends Controller
             ->uuid($templateUuid)
             ->firstOrFail();
 
+        // The browser editor cannot save this template. Say it now, before the
+        // person changes something and loses the work.
+        if ($template->editor_schema_version !== null) {
+            return view('templates.editor-unavailable', ['template' => $template]);
+        }
+
         return view('templates.editor', [
             'template' => $template,
             'templateSizes' => TemplateSizes::grouped(),
