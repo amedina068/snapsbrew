@@ -60,6 +60,27 @@ final class RuntimeDefaults
         return self::domain($domain) ? '127.0.0.1' : null;
     }
 
+    /**
+     * The addresses that can use the session cookie on the API, as Sanctum
+     * reads them: a host, with its port if the port is in the URL. The browser
+     * sends the port, so a list with only the host refuses http://localhost:8080.
+     *
+     * Only the settings of the install add an address. The host of a request
+     * must not, because this list protects the session cookie.
+     */
+    public static function statefulDomains(string $url): string
+    {
+        $host = (string) parse_url($url, PHP_URL_HOST);
+        $port = parse_url($url, PHP_URL_PORT);
+        $domains = ['localhost', 'localhost:3000', '127.0.0.1', '127.0.0.1:8000', '::1', $host];
+
+        if ($port) {
+            $domains[] = "{$host}:{$port}";
+        }
+
+        return implode(',', array_unique(array_filter($domains)));
+    }
+
     private static function domain(?string $domain): ?string
     {
         $domain = trim((string) $domain);

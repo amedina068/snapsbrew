@@ -28,6 +28,7 @@ This file lists the changes to the code for each release. The release notes for 
 
 - A company that has active users always keeps an active owner. **Admin > Users** refuses to deactivate the last active owner of such a company. **Account > Users** refuses to make the last active owner a member. A deactivated owner does not count as an owner for these rules.
 - The `company_role` migration skips a deactivated founder. It makes the active user with the lowest id the owner. A delete of the last owner also makes the oldest active user the owner.
+- The template editor saves on an install that uses a port in its address, for example the `docker run` command of the README (`http://localhost:8080`). Before, each API request of the editor got a `401`, because `config/sanctum.php` used the host of `APP_URL` with no port. An empty `SANCTUM_STATEFUL_DOMAINS` uses the default.
 
 - `snapsbrew:doctor --fix --json` keeps its output one JSON object when it creates the `public/storage` link or the Passport keys. Before, a caller that ran the command in the same process with `Artisan::call()` read the line of `storage:link` instead of the JSON object. The repair now runs `storage:link` and `passport:keys` with no output.
 - A new account gets a copy of the `[Onboarding] Showcase` template. This copy now gets a published version and a queued `GenerateTemplatePreview` job, as a starter template does. Before, the copy had no published version and no preview image, and the template list showed "The preview is on its way." for it with no end.
