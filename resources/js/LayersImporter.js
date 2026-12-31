@@ -1,3 +1,5 @@
+import uniqueId from './libs/uniqueId'
+
 const REQUIRED_PROPERTIES = {
   default: [
     {name: 'backgroundType', value: 'color'},
@@ -62,7 +64,20 @@ export default class LayersImporter {
   // `type` — without those a layer is invisible and unselectable. Backfilling
   // here fixes both existing and future externally-created templates on load.
   import() {
-    return this.layers.map((layer, index) => this.normalizeLayer(layer, index))
+    return this.withUniqueIds(this.layers.map((layer, index) => this.normalizeLayer(layer, index)))
+  }
+
+  // An older editor could give two layers the same id, and an edit then went to
+  // the first one. The first layer keeps the id. The render and the API find a
+  // layer by its key, so a new id does not change the image.
+  withUniqueIds(layers) {
+    const used = new Set()
+
+    return layers.map(layer => {
+      const id = used.has(String(layer.id)) ? uniqueId('id') : layer.id
+      used.add(String(id))
+      return { ...layer, id }
+    })
   }
 
   normalizeLayer(layer, index) {
