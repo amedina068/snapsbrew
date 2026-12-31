@@ -520,3 +520,7 @@ jobs:
 
       - name: Start the image and make sure that the app works
         run: bash tests/docker/image-test.sh snapsbrew:ci 0.0.0-ci
+
+      # The old image is the last stable release from the registry.
+      - name: Upgrade from the last release and make sure that the data works
+        run: bash tests/docker/upgrade-test.sh snapsbrew:ci 0.0.0-ci
