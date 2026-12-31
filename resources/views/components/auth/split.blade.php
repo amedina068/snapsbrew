@@ -1,5 +1,5 @@
 {{--
-  The frame of the sign-in, sign-up and setup pages. The form is in the
+  The frame of the sign-in, sign-up, setup and password pages. The form is in the
   first column. On wide screens a diner panel with the sales points is in
   the second column.
 --}}
