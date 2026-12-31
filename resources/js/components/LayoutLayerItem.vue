@@ -53,6 +53,7 @@
   import { CheckIcon, DocumentDuplicateIcon, EyeIcon, EyeSlashIcon, LockClosedIcon, LockOpenIcon, Bars3Icon, TrashIcon, XMarkIcon } from '@heroicons/vue/24/outline'
   import { toRefs, computed, ref } from 'vue'
   import { useStore } from 'vuex'
+  import uniqueId from '../libs/uniqueId'
 
   const props = defineProps({
     layer: {
@@ -99,7 +100,7 @@
     const layerData = layers.value.find(layersLayer => layersLayer.id == layer.value.id)
     const newLayer = {
       ...layerData,
-      id: `id-${parseInt(Math.random() * 1000)}`,
+      id: uniqueId('id'),
       title: `${layerData.title} clone`,
       key: `layer_${layers.value.length + 1}`,
       properties: layerData.properties.map(property => property.name != 'zIndex' ? property : {name: 'zIndex', value: layers.value.length + 1},)

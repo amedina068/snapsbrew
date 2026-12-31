@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { editorTemplateTitle, expect, signIn, test, waitForVue } from './fixtures'
+import { editorTemplateTitle, expect, repeatedIdsTemplateTitle, signIn, test, waitForVue } from './fixtures'
 import { startFakeRenderer, type FakeRenderer } from './support/fake-renderer'
 
 let renderer: FakeRenderer
@@ -54,14 +54,18 @@ async function reloadAsks(page: Page) {
   return asked
 }
 
-test.beforeEach(async ({ page }) => {
-  await signIn(page)
-  await expect(page).toHaveURL(/\/dashboard$/)
+async function openEditor(page: Page, title: string) {
   await page.goto('/templates')
-  await page.getByRole('link', { name: editorTemplateTitle, exact: true }).click()
+  await page.getByRole('link', { name: title, exact: true }).click()
   await expect(page).toHaveURL(/\/templates\/[0-9a-f-]{36}$/)
   await page.goto(`${page.url()}/editor`)
   await waitForVue(page)
+}
+
+test.beforeEach(async ({ page }) => {
+  await signIn(page)
+  await expect(page).toHaveURL(/\/dashboard$/)
+  await openEditor(page, editorTemplateTitle)
 })
 
 test('a new text layer keeps the text of the inspector', async ({ page }) => {
@@ -169,4 +173,20 @@ test('a reload does not ask after a complete save', async ({ page }) => {
   await save(page)
 
   expect(await reloadAsks(page)).toBe(false)
+})
+
+test('two saved layers with the same id keep their own text', async ({ page }) => {
+  await openEditor(page, repeatedIdsTemplateTitle)
+  await expect(canvas(page)).toContainText('First text')
+  await expect(canvas(page)).toContainText('Second text')
+
+  await selectLayer(page, 'subtitle')
+  await typeText(page, 'Only the second')
+  await save(page)
+  expect(renderer.lastHtml()).toContain('First text')
+  expect(renderer.lastHtml()).toContain('Only the second')
+
+  await reload(page)
+  expect(await layerText(page, 'headline')).toBe('First text')
+  expect(await layerText(page, 'subtitle')).toBe('Only the second')
 })

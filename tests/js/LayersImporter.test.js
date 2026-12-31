@@ -103,4 +103,29 @@ describe('LayersImporter', () => {
     expect(countOf(layer, 'shadow-sm')).toBe(0)
     expect(valueOf(layer, 'shadow')).toEqual(shadow)
   })
+
+  it('gives a new id to each layer that repeats an id, and changes nothing else', () => {
+    const text = (id, value) => ({ id, key: value, properties: [{ name: 'textContent', value }] })
+    const saved = [text('id-7', 'one'), text('id-8', 'two'), text('id-7', 'three'), text('id-7', 'four'), text(7, 'five'), text('7', 'six')]
+    const unique = saved.map((layer, index) => ({ ...layer, id: `unique-${index}` }))
+
+    const layers = new LayersImporter(saved).import()
+    const ids = layers.map(layer => layer.id)
+    const withoutId = ({ id, ...layer }) => layer
+
+    expect(new Set(ids.map(String)).size).toBe(6)
+    // The first layer with an id keeps it.
+    expect([ids[0], ids[1], ids[4]]).toEqual(['id-7', 'id-8', 7])
+    expect(layers.map(withoutId)).toEqual(new LayersImporter(unique).import().map(withoutId))
+  })
+
+  it('does not give a layer with no id the id of a saved layer', () => {
+    const layers = new LayersImporter([
+      { id: 'id-hero-1', key: 'box', properties: [] },
+      { key: 'hero', properties: [] },
+    ]).import()
+
+    expect(layers[0].id).toBe('id-hero-1')
+    expect(layers[1].id).not.toBe('id-hero-1')
+  })
 })

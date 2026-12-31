@@ -32,6 +32,8 @@ class E2eSeeder extends Seeder
 
     public const EDITOR_TEMPLATE_TITLE = 'E2E Editor Template';
 
+    public const REPEATED_IDS_TEMPLATE_TITLE = 'E2E Repeated Ids Template';
+
     public function run(): void
     {
         if (! app()->environment(['local', 'testing', 'e2e'])) {
@@ -58,6 +60,16 @@ class E2eSeeder extends Seeder
             'user_id' => $user->id,
             'company_id' => $company->id,
             'title' => self::EDITOR_TEMPLATE_TITLE,
+        ]);
+
+        // An older editor could give two layers the same id.
+        Template::factory()->custom(600, 380)->withLayers([
+            ['id' => 'id-7', ...$this->textLayer('headline', 'First text', 60)],
+            ['id' => 'id-7', ...$this->textLayer('subtitle', 'Second text', 220)],
+        ])->create([
+            'user_id' => $user->id,
+            'company_id' => $company->id,
+            'title' => self::REPEATED_IDS_TEMPLATE_TITLE,
         ]);
 
         // A starting template has no user. The "New template" page lists it.

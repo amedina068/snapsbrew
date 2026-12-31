@@ -31,6 +31,7 @@ import { ChevronDownIcon, DocumentTextIcon, PhotoIcon, Squares2X2Icon, QrCodeIco
 import { BeakerIcon } from '@heroicons/vue/24/outline'
 import { computed } from 'vue'
 import { useStore } from 'vuex'
+import uniqueId from '../libs/uniqueId'
 
 defineOptions({ name: 'AddLayerActions' })
 
@@ -207,7 +208,7 @@ const handleLayerSelection = (layerType) => {
     key: `layer_${currentLayers.length + 1}`,
     visible: true,
     type: layerType,
-    id: `id-${parseInt(Math.random() * 1000)}`,
+    id: uniqueId('id'),
     properties: templateProperties(layerType, currentLayers),
     locked: false,
     groupId: null
