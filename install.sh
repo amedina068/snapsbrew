@@ -263,9 +263,11 @@ check_system() {
     fi
 
     local docker_output
-    if docker_output="$(probe docker info --format '{{.ServerVersion}}' 2>&1)"; then
+    if docker_output="$(probe docker info --format '{{.ServerVersion}}')"; then
         info "Docker: $docker_output"
     else
+        # probe sends the errors of Docker to the log. Read the error here.
+        docker_output="$(docker info 2>&1 >/dev/null || true)"
         case "$docker_output" in
             *"permission denied"*)
                 check_failed "Your user cannot use Docker." "Run the script with sudo, or add your user to the docker group."

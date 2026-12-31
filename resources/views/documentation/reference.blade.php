@@ -21,7 +21,7 @@
       <section id="schema-{{ \Illuminate\Support\Str::slug($name) }}" class="scroll-mt-24">
         <h3 class="font-display text-xl tracking-tight">{{ $name }}</h3>
         <p class="mt-2 text-atomic-ink">{{ $schema['description'] }}</p>
-        <div class="-mx-1 mt-4 overflow-x-auto">
+        <div class="-mx-1 mt-4 overflow-x-auto" role="region" aria-label="Fields of {{ $name }}" tabindex="0">
           <table class="w-full min-w-136 text-left text-base">
             <thead>
               <tr class="border-b-[3px] border-atomic-ink">

@@ -38,7 +38,7 @@
                     <div class="rounded-lg border border-gray-200 p-6">
                         <div class="flex items-center justify-between">
                             <div>
-                                <h3 class="text-lg font-semibold text-gray-800">{{ $template->title }}</h3>
+                                <h2 class="text-lg font-semibold text-gray-800">{{ $template->title }}</h2>
                                 <p class="text-sm text-gray-500">{{ $template->uuid }}</p>
                             </div>
                             @if(empty($layers))

@@ -14,26 +14,47 @@ This file lists the changes to the code for each release. The release notes for 
 - A company owner can remove a user from **Account > Users**. The page asks for a confirmation first. The removal deactivates the account with the same rule as **Admin > Users**. The user cannot sign in, and the API tokens, OAuth connections and signed URLs of the user stop working. The templates and snaps of the user stay in the company. The last active owner and the owner of the instance cannot be removed. A member cannot remove users.
 - `FontPolicy::create` decides who can upload a font. Each active user of the company, owner or member, can upload a font. `POST /fonts` now checks this policy.
 - `snapsbrew:doctor` has the check `company_owners`. It warns about each company that has active users but no active owner. The fix line gives a `snapsbrew:user:role` command for each company.
+- A snap tells you when a variant names a layer that the template does not have. The field `warnings` gets an item with the code `layer_not_found` and the wrong name. The request still answers `201`, and the image shows the content of the template for that layer. Each item of a batch has the field `warnings` too, in `GET /v1/snaps/batches/{uuid}` and in the MCP tool `get-snaps-batch`.
 
 ### Changed
 
 - The scheduler runs `queue:prune-failed --hours=720` every day at 07:00 UTC. This command permanently deletes failed queue jobs older than 30 days. If you want to inspect or retry these jobs, do so before you upgrade.
 - The scheduler runs the new command `logs:prune` every day at 07:30 UTC. This command permanently deletes the usage logs and the activity logs older than 90 days. The usage logs page then shows the last 90 days. The audit log of the instance administrators is kept. To change the number of days, set `SNAPSBREW_LOG_RETENTION_DAYS` before you upgrade. To keep every log, set it to `0`.
+- When a record does not exist, the `404` answer of the API has the message `Not Found`. Before, the message had the class name of the model. The change comes with Laravel 13.50. Do not compare the text of a message. Use the status code.
 
 ### Security
 
 - The Composer packages with published security advisories are updated: `egulias/email-validator`, `league/commonmark`, `nesbot/carbon` and `nette/utils`. `spatie/browsershot` 5.6.0 starts Node with no shell. If you run Snapsbrew from the source, run `composer install` after the update.
+- The Composer package `spomky-labs/cbor-php` has a new version, because it has a published security advisory. Snapsbrew has no passkey sign-in, so it does not use the affected code.
 
 ### Fixed
 
+- A form opens when a layer of its template has no `type`. The API accepts such a layer, but the form pages and the form submit answered `500`. The properties of the layer now give the type: `textContent` is a text field, `backgroundImage` is an image field and `backgroundColor` is a color field.
+- `snapsbrew:status` shows the version of the Docker image, for example `0.2.0`. Before, it showed `dev`. An image that you build from a clone shows `dev`. In the image, `SNAPSBREW_VERSION` selects only the image tag of `docker-compose.image.yml`.
 - A company that has active users always keeps an active owner. **Admin > Users** refuses to deactivate the last active owner of such a company. **Account > Users** refuses to make the last active owner a member. A deactivated owner does not count as an owner for these rules.
 - On SQLite, the public templates "Atomic Diner" and "[Onboarding] Showcase" show the symbols `✦`, `·` and `—`. Before, they showed the codes, for example `\u2726`. A migration corrects the templates and the copies that still have the original text. It does not change a version that a person published.
+- The API refuses a JSON body that it cannot read. It answers `400` with the code `invalid_json` and changes nothing. Before, it read broken JSON as an empty body, and `POST /v1/templates/{uuid}/tags` then removed all the tags of the template with a `200`.
+- `POST /v1/templates/{uuid}/tags` needs the field `tag_ids`. A request with no `tag_ids` gets a `422`. Before, it removed all the tags. To remove all the tags, send `"tag_ids": []`.
 - The `company_role` migration skips a deactivated founder. It makes the active user with the lowest id the owner. A delete of the last owner also makes the oldest active user the owner.
+- The template editor saves on an install that uses a port in its address, for example the `docker run` command of the README (`http://localhost:8080`). Before, each API request of the editor got a `401`, because `config/sanctum.php` used the host of `APP_URL` with no port. An empty `SANCTUM_STATEFUL_DOMAINS` uses the default.
+- The installer tells you when your user cannot use Docker, and gives the fix. Before, it said that the Docker daemon did not answer.
 
+- A batch keeps each item that has no `identifier` and no `variants`, for example `{}`. The snap shows the content of the template. Before, a batch with only such items got a `500`, and a batch with other items lost them with a `202` and no warning. This applies to `POST /v1/snaps/batches` and to the MCP tool `create-snaps-batch`.
+- An item or a variant of a batch that is not an object gets a `422` that names it. Before, it got a `500`.
 - `snapsbrew:doctor --fix --json` keeps its output one JSON object when it creates the `public/storage` link or the Passport keys. Before, a caller that ran the command in the same process with `Artisan::call()` read the line of `storage:link` instead of the JSON object. The repair now runs `storage:link` and `passport:keys` with no output.
+- A template create that fails saves nothing. Before, `POST /v1/templates` and the MCP tool `create-template` saved the template first and rendered its preview second. A failed render then answered `500` and left the template, and each retry added one more.
+- A layer property with a list or an object where the renderer needs text or a number gets a `422` that names the layer and the property. The same applies to a `shadow` with a missing field. Before, the API answered `500`.
 - A new account gets a copy of the `[Onboarding] Showcase` template. This copy now gets a published version and a queued `GenerateTemplatePreview` job, as a starter template does. Before, the copy had no published version and no preview image, and the template list showed "The preview is on its way." for it with no end.
+- `GET /v1/templates` returns each page of the list. Before, the second page got a `500`, so the API could not list a template after the first 15.
 - The **Font family** list of the template editor shows the font of the selected text layer. Before, it showed `ABeeZee`, the first font of the list, for each text layer. `SbEditorSelect` compared the `value` key of each option, but the font options use the key `family`.
+- The template editor does not lose an edit of the inspector. Before, if you typed a text and then clicked another layer on the canvas, the editor wrote the text to the other layer. The fields **Weight**, **Style** and **Tracking** did not save their value. The canvas now shows these three values.
+- Each new layer, copy and group of the template editor gets an id that does not repeat. Before, two layers could get the same id, and an edit of one layer then changed the other. If a saved template has repeated ids, the editor corrects them when it opens the template. The rendered image does not change.
+- In the template editor, a new layer or a copy always gets a key that no other layer has. Before, if you removed a layer and then added one, two layers had the same key and the save failed with the error 422. The keys of saved layers do not change.
+- The shadow of a layer appears in the rendered image. Before, the editor saved the shadow with a name that the renderer does not read. If a template has a shadow from an older editor, open the template and save it. If the template is published, also publish it again. The filters of a layer also appear on the canvas again.
+- The template editor asks before you leave the page if a text field has an edit, or if you made a change while a save was in progress. Before, the page closed with no question and the edit was lost.
 - In the Docker image, Chromium keeps the fontconfig cache in `/var/www/.cache/fontconfig`. The build fills this folder with `fc-cache`. The check `fonts_cache` of `snapsbrew:doctor` reads the same folder and now reports `ok`.
+- The **Forgot your password?** and **Reset password** pages have the look of the sign-in page and show the name of the app. Before, they showed the Laravel logo.
+- The app is easier to read and to use with a keyboard or a screen reader. The coral buttons and small coral text are a little darker, so their contrast passes WCAG AA. The sign-in, sign-up, setup and password pages have a page title or a main heading. The code blocks and the wide tables of the documentation scroll with the keyboard. The API reference does not scroll to the side on a phone.
 
 ## [0.1.0] - 2026-11-25
 

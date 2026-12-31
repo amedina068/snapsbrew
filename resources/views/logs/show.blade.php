@@ -17,8 +17,8 @@
           <dt class="text-xs font-semibold uppercase tracking-wide text-gray-500">Date</dt>
           <dd class="mt-1 text-lg font-semibold text-gray-900">
             {{ $apiLog->created_at->format('M d, Y H:i') }}
+            <span class="block text-xs font-normal text-gray-500">{{ $apiLog->created_at->diffForHumans() }}</span>
           </dd>
-          <p class="text-xs text-gray-500">{{ $apiLog->created_at->diffForHumans() }}</p>
         </div>
         <div>
           <dt class="text-xs font-semibold uppercase tracking-wide text-gray-500">Renders</dt>
@@ -48,7 +48,7 @@
     </div>
 
     <div v-pre class="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs">
-      <h3 class="text-lg font-semibold text-gray-900">Related resources</h3>
+      <h2 class="text-lg font-semibold text-gray-900">Related resources</h2>
       <dl class="mt-4 grid gap-4 md:grid-cols-2">
         <div>
           <dt class="text-xs font-semibold uppercase tracking-wide text-gray-500">Template</dt>

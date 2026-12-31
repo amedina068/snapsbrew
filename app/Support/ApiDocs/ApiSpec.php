@@ -239,7 +239,7 @@ class ApiSpec
                     ['name' => 'webhook_url', 'type' => 'string|null', 'required' => true, 'description' => 'Callback URL for async completion.'],
                     ['name' => 'completed_at', 'type' => 'datetime|null', 'required' => true, 'description' => 'When rendering finished.'],
                     ['name' => 'last_error', 'type' => 'string|null', 'required' => true, 'description' => 'A fixed code, when status is failed: `render_failed`, or a webhook code (`webhook_address_refused`, `webhook_redirect_refused`, `webhook_unreachable`, `webhook_http_<status>`). Null otherwise.'],
-                    ['name' => 'warnings', 'type' => 'RenderWarning[]', 'required' => true, 'description' => 'Problems of the render that did not stop it, for example a font that the server could not load. An empty list when there are none.'],
+                    ['name' => 'warnings', 'type' => 'RenderWarning[]', 'required' => true, 'description' => 'Problems that did not stop the render: a font that the server could not load, or a variant with the name of a layer that the template does not have. An empty list when there are none. Read it before you publish the image.'],
                     ['name' => 'variants', 'type' => 'Variant[]|null', 'required' => true, 'schema' => ['type' => 'array', 'nullable' => true, 'items' => ['$ref' => 'Variant']], 'description' => 'The variants applied, as sent. Null when the request sent none.'],
                     ['name' => 'template_id', 'type' => 'string|null', 'required' => true, 'description' => 'Source template UUID. Null for a snap rendered from an inline design, which has no template.'],
                     ['name' => 'template_title', 'type' => 'string|null', 'required' => true, 'description' => 'Source template name. Null for a snap rendered from an inline design.'],
@@ -250,8 +250,9 @@ class ApiSpec
                 'description' => 'One problem of a render that did not stop it.',
                 'additionalProperties' => false,
                 'fields' => [
-                    ['name' => 'code', 'type' => 'string', 'required' => true, 'schema' => ['type' => 'string', 'enum' => ['font_unavailable']], 'description' => '`font_unavailable`: the server could not load the font, so the image can show a fallback font.'],
-                    ['name' => 'family', 'type' => 'string', 'required' => true, 'description' => 'The font family of the warning.'],
+                    ['name' => 'code', 'type' => 'string', 'required' => true, 'schema' => ['type' => 'string', 'enum' => ['font_unavailable', 'layer_not_found']], 'description' => '`font_unavailable`: the server could not load the font, so the image can show a fallback font. `layer_not_found`: a variant names a layer that the template does not have, so the variant changed nothing and the image can show the example content.'],
+                    ['name' => 'family', 'type' => 'string', 'required' => false, 'description' => 'The font family. Only with `font_unavailable`.'],
+                    ['name' => 'layer', 'type' => 'string', 'required' => false, 'description' => 'The layer name that the request sent. Only with `layer_not_found`.'],
                     ['name' => 'message', 'type' => 'string', 'required' => true, 'description' => 'A sentence that a person can read.'],
                 ],
             ],
@@ -281,6 +282,7 @@ class ApiSpec
                     ['name' => 'status', 'type' => 'string', 'required' => true, 'schema' => ['type' => 'string', 'enum' => ['pending', 'processing', 'completed', 'failed', 'canceled']], 'description' => 'Item status.'],
                     ['name' => 'media_url', 'type' => 'string|null', 'required' => true, 'description' => 'Image URL when the status is completed. Null when the item is not complete: pending, processing, failed or canceled. Never an empty string. The snap object uses an empty string for the same state.'],
                     ['name' => 'last_error', 'type' => 'string|null', 'required' => true, 'description' => 'A fixed code, when the item failed: `render_failed`. Null otherwise.'],
+                    ['name' => 'warnings', 'type' => 'RenderWarning[]', 'required' => true, 'description' => 'The same list as in the snap object. Read it before you publish the image.'],
                 ],
             ],
             'Media' => [
@@ -335,6 +337,14 @@ class ApiSpec
                 'description' => 'An error with a message only.',
                 'fields' => [
                     ['name' => 'message', 'type' => 'string', 'required' => true, 'description' => 'What went wrong.'],
+                ],
+            ],
+            'InvalidJson' => [
+                'description' => 'A 400 error. The request body is not a valid JSON object. The server read no field and changed nothing.',
+                'additionalProperties' => false,
+                'fields' => [
+                    ['name' => 'message', 'type' => 'string', 'required' => true, 'description' => 'What went wrong and what to do.'],
+                    ['name' => 'code', 'type' => 'string', 'required' => true, 'schema' => ['type' => 'string', 'enum' => ['invalid_json']], 'description' => 'Always `invalid_json`.'],
                 ],
             ],
             'InternalError' => [
@@ -416,7 +426,10 @@ class ApiSpec
             self::groupEmbeddedForms(),
         ];
 
-        return self::localize(array_map(self::withTokenErrors(...), $groups));
+        return self::localize(array_map(
+            fn (array $group) => self::withInvalidJsonError(self::withTokenErrors($group)),
+            $groups,
+        ));
     }
 
     /**
@@ -443,6 +456,31 @@ class ApiSpec
                     $group['endpoints'][$index]['responses'][] = $error;
                 }
             }
+        }
+
+        return $group;
+    }
+
+    /**
+     * `RejectInvalidJson` sits on the `api` group, so each bearer route that
+     * takes a JSON body can answer 400.
+     */
+    private static function withInvalidJsonError(array $group): array
+    {
+        foreach ($group['endpoints'] as $index => $endpoint) {
+            if ($endpoint['auth'] !== 'bearer' || ($endpoint['body']['contentType'] ?? null) !== 'application/json') {
+                continue;
+            }
+
+            $group['endpoints'][$index]['responses'][] = [
+                'status' => 400,
+                'description' => 'The request body is not a valid JSON object. Nothing was changed.',
+                'schema' => ['$ref' => 'InvalidJson'],
+                'example' => [
+                    'message' => 'The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.',
+                    'code' => 'invalid_json',
+                ],
+            ];
         }
 
         return $group;
@@ -853,7 +891,7 @@ class ApiSpec
                                 'created_at' => '2026-05-01T12:00:00Z',
                             ],
                         ]],
-                        ['status' => 404, 'description' => 'Template not found in your company.', 'example' => ['message' => 'No query results for model [App\\Models\\Template].']],
+                        ['status' => 404, 'description' => 'Template not found in your company.', 'example' => ['message' => 'Not Found']],
                     ],
                     'notes' => [
                         'BREAKING CHANGE. The template fields moved under a `data` key. Read `data.uuid`, not `uuid`. The template, auth, guide, screenshot and tag endpoints wrap the resource in `data`. A list adds `meta` and a write adds `message`.',
@@ -959,7 +997,7 @@ class ApiSpec
                             ],
                             'message' => 'Template updated successfully',
                         ]],
-                        ['status' => 404, 'description' => 'Template not found in your company.', 'example' => ['message' => 'No query results for model [App\\Models\\Template].']],
+                        ['status' => 404, 'description' => 'Template not found in your company.', 'example' => ['message' => 'Not Found']],
                         ['status' => 409, 'description' => 'The template uses the v2 editor document. This route cannot edit it. Use PATCH or PUT /v1/templates/{templateUuid}/document. Nothing was saved.', 'schema' => [
                             'type' => 'object',
                             'required' => ['code', 'message'],
@@ -1003,7 +1041,7 @@ class ApiSpec
                             ],
                             'message' => 'Template published. New snaps and previews now render this version.',
                         ]],
-                        ['status' => 404, 'description' => 'Template not found in your company.', 'example' => ['message' => 'No query results for model [App\\Models\\Template].']],
+                        ['status' => 404, 'description' => 'Template not found in your company.', 'example' => ['message' => 'Not Found']],
                     ],
                     'notes' => [
                         'BREAKING CHANGE. The response fields moved under a `data` key. Read `data.published_version`, not `published_version`.',
@@ -1033,7 +1071,7 @@ class ApiSpec
                     'responses' => [
                         ['status' => 403, 'description' => 'The token lacks the api_requests ability, or your account is not allowed to change templates of this company.', 'schema' => ['$ref' => 'Error'], 'example' => ['message' => 'This action is unauthorized.']],
                         ['status' => 200, 'description' => 'Template deleted.', 'example' => ['message' => 'Template deleted successfully']],
-                        ['status' => 404, 'description' => 'Template not found in your company.', 'example' => ['message' => 'No query results for model [App\\Models\\Template].']],
+                        ['status' => 404, 'description' => 'Template not found in your company.', 'example' => ['message' => 'Not Found']],
                     ],
                     'notes' => [
                         'This body carries no `data` key. The other template endpoints hold one, and a delete is the exemption: the template is gone, so there is no resource to return.',
@@ -1087,7 +1125,7 @@ class ApiSpec
                             'revision' => 4,
                         ]],
                         ['status' => 403, 'description' => 'The token lacks the api_requests ability, or your account is not allowed to read templates.', 'example' => ['message' => 'This action is unauthorized.']],
-                        ['status' => 404, 'description' => 'Template not found in your company.', 'example' => ['message' => 'No query results for model [App\\Models\\Template].']],
+                        ['status' => 404, 'description' => 'Template not found in your company.', 'example' => ['message' => 'Not Found']],
                     ],
                     'notes' => [
                         'The read gate and the write gate name the same people. Every account in your company that can write the document can also read it.',
@@ -1136,7 +1174,7 @@ class ApiSpec
                             ], 'groups' => []],
                             'revision' => 5,
                         ]],
-                        ['status' => 404, 'description' => 'Template not found in your company.', 'example' => ['message' => 'No query results for model [App\\Models\\Template].']],
+                        ['status' => 404, 'description' => 'Template not found in your company.', 'example' => ['message' => 'Not Found']],
                         ['status' => 409, 'description' => 'The stored revision moved. Nothing was saved.', 'schema' => ['$ref' => 'EditorDocumentConflict'], 'example' => [
                             'code' => 'editor_document_conflict',
                             'message' => 'The document changed since you read it, so nothing was saved. Apply your change to `current_document`, then send it again with `current_revision`.',
@@ -1182,7 +1220,7 @@ class ApiSpec
                             'document' => ['version' => 2, 'layers' => [], 'groups' => []],
                             'revision' => 5,
                         ]],
-                        ['status' => 404, 'description' => 'Template not found in your company.', 'example' => ['message' => 'No query results for model [App\\Models\\Template].']],
+                        ['status' => 404, 'description' => 'Template not found in your company.', 'example' => ['message' => 'Not Found']],
                         ['status' => 409, 'description' => 'The stored revision moved. Nothing was saved.', 'schema' => ['$ref' => 'EditorDocumentConflict'], 'example' => [
                             'code' => 'editor_document_conflict',
                             'message' => 'The document changed since you read it, so nothing was saved. Apply your change to `current_document`, then send it again with `current_revision`.',
@@ -1225,7 +1263,7 @@ class ApiSpec
                             'revision' => 4,
                         ]],
                         ['status' => 403, 'description' => 'The token lacks the api_requests ability, or your account is not allowed to read templates.', 'example' => ['message' => 'This action is unauthorized.']],
-                        ['status' => 404, 'description' => 'Template not found in your company.', 'example' => ['message' => 'No query results for model [App\\Models\\Template].']],
+                        ['status' => 404, 'description' => 'Template not found in your company.', 'example' => ['message' => 'Not Found']],
                     ],
                     'notes' => [
                         'Run it after the last write and before you publish the template.',
@@ -1366,7 +1404,7 @@ class ApiSpec
                     'body' => null,
                     'responses' => [
                         ['status' => 200, 'description' => 'The screenshot. The id field is `id`.', 'schema' => self::wrapped('Screenshot'), 'example' => ['data' => ['id' => 'a1b2c3', 'url' => 'https://example.com', 'image_url' => 'https://snapsbrew.com/storage/screenshots/a1b2c3.png', 'width' => 1330, 'height' => 780, 'created_at' => '2026-05-01T12:00:00Z']]],
-                        ['status' => 404, 'description' => 'Screenshot not found in your company.', 'example' => ['message' => 'No query results for model [App\\Models\\Screenshot].']],
+                        ['status' => 404, 'description' => 'Screenshot not found in your company.', 'example' => ['message' => 'Not Found']],
                     ],
                     'examples' => [
                         'curl' => "curl https://snapsbrew.com/api/v1/screenshots/<uuid> \\\n  -H 'Authorization: Bearer <your-token>'",
@@ -1534,7 +1572,7 @@ class ApiSpec
                                     'identifier' => ['type' => 'string', 'nullable' => true, 'maxLength' => 191, 'description' => 'Your own name for this item.'],
                                     'variants' => ['type' => 'array', 'items' => ['$ref' => 'Variant'], 'description' => 'Per-layer content overrides for this item.'],
                                 ],
-                            ], 'required' => true, 'rules' => 'required, array, min:1, max:100', 'description' => 'One object per snap. Over 100 entries returns 422 and creates nothing.'],
+                            ], 'required' => true, 'rules' => 'required, array, min:1, max:100', 'description' => 'One object per snap. An empty object `{}` is one snap with the content of the template. Over 100 entries returns 422 and creates nothing.'],
                             ['name' => 'items[].variants', 'type' => 'array', 'required' => false, 'rules' => 'each image_url must be a public http or https address', 'description' => 'Per-layer content overrides for this item.'],
                             ['name' => 'items[].identifier', 'type' => 'string', 'required' => false, 'rules' => 'sometimes, nullable, string, max:191', 'description' => 'Your own name for this item. Defaults to item_1, item_2, and so on.'],
                             ['name' => 'title', 'type' => 'string', 'required' => false, 'rules' => 'sometimes, string, max:255', 'description' => 'A name for the batch, shown in the account. Defaults to "API batch".'],
@@ -1692,7 +1730,7 @@ class ApiSpec
                     'body' => null,
                     'responses' => [
                         $html,
-                        ['status' => 404, 'description' => 'Template not found in your account.', 'example' => ['message' => 'No query results for model [App\\Models\\Template].']],
+                        ['status' => 404, 'description' => 'Template not found in your account.', 'example' => ['message' => 'Not Found']],
                         ['status' => 422, 'description' => 'Validation failed, for example an image_url that is not public.', 'example' => ['message' => 'The variants.0.image_url must be a public http or https URL and may not point to an internal or reserved address.', 'errors' => ['variants.0.image_url' => ['The variants.0.image_url must be a public http or https URL and may not point to an internal or reserved address.']]]],
                         $tooMany,
                     ],
@@ -1723,7 +1761,7 @@ class ApiSpec
                     'body' => null,
                     'responses' => [
                         $html,
-                        ['status' => 404, 'description' => 'Template not found in your account.', 'example' => ['message' => 'No query results for model [App\\Models\\Template].']],
+                        ['status' => 404, 'description' => 'Template not found in your account.', 'example' => ['message' => 'Not Found']],
                         ['status' => 422, 'description' => 'Validation failed.', 'example' => ['message' => 'The template id field is required.', 'errors' => ['template_id' => ['The template id field is required.']]]],
                         $tooMany,
                     ],
@@ -1868,13 +1906,13 @@ class ApiSpec
                     'body' => [
                         'contentType' => 'application/json',
                         'fields' => [
-                            ['name' => 'tag_ids', 'type' => 'integer[]', 'required' => false, 'rules' => 'array', 'description' => 'Tag IDs to attach. Replaces the existing set.'],
+                            ['name' => 'tag_ids', 'type' => 'integer[]', 'required' => true, 'rules' => 'present, array', 'description' => 'Tag IDs to attach. Replaces the existing set. Send `[]` to remove all the tags. If the field is absent, the answer is 422 and the tags do not change.'],
                             ['name' => 'tag_ids.*', 'type' => 'integer', 'required' => false, 'rules' => 'integer, exists tags.id scoped to company', 'description' => 'Each ID must belong to your company.'],
                         ],
                     ],
                     'responses' => [
                         ['status' => 200, 'description' => 'Tags synced.', 'example' => ['message' => 'Tags updated successfully.', 'tags' => [['id' => 1, 'name' => 'Launch', 'slug' => 'launch']]]],
-                        ['status' => 404, 'description' => 'Template not found in your company.', 'example' => ['message' => 'No query results for model [App\\Models\\Template].']],
+                        ['status' => 404, 'description' => 'Template not found in your company.', 'example' => ['message' => 'Not Found']],
                         ['status' => 422, 'description' => 'A tag ID is invalid or not yours.', 'example' => ['message' => 'The selected tag_ids.0 is invalid.', 'errors' => ['tag_ids.0' => ['The selected tag_ids.0 is invalid.']]]],
                     ],
                     'examples' => [
@@ -1921,7 +1959,7 @@ class ApiSpec
                     ],
                     'responses' => [
                         ['status' => 201, 'description' => 'Snap rendered (template form). The body is the snap with no `data` wrapper.', 'schema' => ['$ref' => 'Snap'], 'example' => ['id' => '9f1c2d3e', 'media_url' => 'https://snapsbrew.com/storage/snaps/9f1c2d3e.png', 'width' => 1200, 'height' => 630, 'type' => 'image', 'status' => 'completed', 'is_async' => false, 'webhook_url' => null, 'completed_at' => '2026-05-01T12:00:03Z', 'last_error' => null, 'warnings' => [], 'variants' => [], 'template_id' => '141e8454', 'template_title' => 'Launch card', 'created_at' => '2026-05-01T12:00:00Z']],
-                        ['status' => 404, 'description' => 'The form does not exist, or the signature is not valid. A bad signature returns an empty `message`.', 'example' => ['message' => 'No query results for model [App\\Models\\Form].']],
+                        ['status' => 404, 'description' => 'The form does not exist, or the signature is not valid. A bad signature returns an empty `message`.', 'example' => ['message' => 'Not Found']],
                         ['status' => 422, 'description' => 'Collection form has no templates configured, or a layer value fails validation.', 'schema' => ['oneOf' => [['$ref' => 'Error'], ['$ref' => 'ValidationError']]], 'example' => ['message' => 'The form does not include any templates.']],
                         ['status' => 429, 'description' => 'Too many submissions from one IP address or for one form. Wait the number of seconds in `Retry-After`.', 'schema' => [
                             'type' => 'object',

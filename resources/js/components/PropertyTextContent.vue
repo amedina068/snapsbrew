@@ -141,6 +141,9 @@
       'lineHeight': lineHeight,
       'fontSize': fontSize,
       'fontColor': fontColor,
+      'fontWeight': fontWeight,
+      'fontStyle': fontStyle,
+      'letterSpacing': letterSpacing,
     })
 
     const undoActions = [

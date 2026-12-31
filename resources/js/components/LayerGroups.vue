@@ -86,6 +86,7 @@
 <script setup>
   import { computed } from 'vue'
   import { useStore } from 'vuex'
+  import uniqueId from '../libs/uniqueId'
 
   const store = useStore()
 
@@ -95,7 +96,7 @@
   const ungroupedLayers = computed(() => store.state.layers.filter(layer => layer.groupId == null))
 
   const newGroup = () => {
-    const id = `group-${Math.floor(Math.random() * 1000000)}`
+    const id = uniqueId('group')
     store.commit('addGroup', { id, name: `Group ${store.state.groups.length + 1}`, visible: true, collapsed: false, order: store.state.groups.length })
     store.commit('setDirty', true)
   }

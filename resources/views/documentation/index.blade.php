@@ -41,7 +41,7 @@
 
     {{-- Quickstart --}}
     <h2 class="mt-12 font-display text-2xl tracking-tight">Make your first call</h2>
-    <pre class="mt-4 overflow-x-auto rounded-xl border-[3px] border-atomic-ink bg-atomic-ink px-5 py-4 text-sm leading-6 text-atomic-cream"><code>curl {{ $info['baseUrl'] }}/v1/auth \
+    <pre tabindex="0" class="mt-4 overflow-x-auto rounded-xl border-[3px] border-atomic-ink bg-atomic-ink px-5 py-4 text-sm leading-6 text-atomic-cream"><code>curl {{ $info['baseUrl'] }}/v1/auth \
   -H 'Authorization: Bearer &lt;your-token&gt;' \
   -H 'Accept: application/json'</code></pre>
 
@@ -53,7 +53,7 @@
     </p>
     <div class="mt-4 flex flex-wrap gap-3">
       <a href="{{ url('documentation/openapi.yaml') }}"
-         class="inline-flex rounded-full border-[3px] border-atomic-ink bg-atomic-coral px-6 py-2.5 text-base font-bold text-atomic-cream shadow-atomic transition hover:translate-x-[3px] hover:translate-y-[3px] hover:bg-atomic-coral-dk hover:shadow-[3px_3px_0_0_#211d1a]">
+         class="inline-flex rounded-full border-[3px] border-atomic-ink bg-atomic-coral-dk px-6 py-2.5 text-base font-bold text-atomic-cream shadow-atomic transition hover:translate-x-[3px] hover:translate-y-[3px] hover:bg-atomic-coral-deep hover:shadow-[3px_3px_0_0_#211d1a]">
         Download OpenAPI
       </a>
       <a href="{{ url('documentation/postman-collection') }}"

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Builders\FormLayerBuilder;
 use App\Builders\SnapBuilder;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\SnapResource;
@@ -103,7 +104,7 @@ class EmbeddedFormController extends Controller
 
         $this->validateLayerValues($layers->map(function ($value, $key) use ($templateLayers) {
             return [
-                'type' => $templateLayers->firstWhere('key', $key)['type'] ?? null,
+                'type' => FormLayerBuilder::typeOf($templateLayers->firstWhere('key', $key) ?? []),
                 'value' => $value,
             ];
         })->all());
@@ -118,7 +119,8 @@ class EmbeddedFormController extends Controller
                     return null;
                 }
 
-                $valueKey = self::VALUE_KEYS[$templateLayer['type']] ?? null;
+                $layerType = FormLayerBuilder::typeOf($templateLayer);
+                $valueKey = self::VALUE_KEYS[$layerType] ?? null;
 
                 if (! $valueKey) {
                     return null;
@@ -126,7 +128,7 @@ class EmbeddedFormController extends Controller
 
                 $value = $layer;
 
-                if ($templateLayer['type'] == 'image') {
+                if ($layerType === 'image') {
                     $value = ImageUpload::addTo($user, $layer, 'imagesMedia')->getUrl('image');
                 }
 
@@ -204,7 +206,7 @@ class EmbeddedFormController extends Controller
                         'request_key' => $template->uuid.'__'.$layerKey,
                         'template' => $template,
                         'layer_key' => $layerKey,
-                        'type' => $layer['type'],
+                        'type' => FormLayerBuilder::typeOf($layer),
                     ];
                 })
                 ->filter();

@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class PasswordResetTest extends TestCase
@@ -67,5 +68,18 @@ class PasswordResetTest extends TestCase
 
             return true;
         });
+    }
+
+    /** The Laravel logo is the only SVG with this view box. */
+    #[TestWith(['/forgot-password'])]
+    #[TestWith(['/reset-password/token'])]
+    public function test_the_password_pages_show_the_name_of_the_app_and_not_the_laravel_logo(string $path)
+    {
+        config(['app.name' => 'Diner Test']);
+
+        $this->get($path)
+            ->assertOk()
+            ->assertSeeText('Diner Test')
+            ->assertDontSee('viewBox="0 0 316 316"', false);
     }
 }

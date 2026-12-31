@@ -181,12 +181,6 @@ parameters:
 			path: app/Http/Controllers/Api/V1/ScreenshotController.php
 
 		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: string, identifier\: string\|null, status\: string, media_url\: mixed, last_error\: string\|null\}, Closure\(App\\Models\\Snap\)\: array\{id\: string, identifier\: string\|null, status\: string, media_url\: mixed, last_error\: string\|null\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Api/V1/SnapBatchController.php
-
-		-
 			message: '#^Call to an undefined method Illuminate\\Support\\Collection\<int, mixed\>\:\:load\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -861,12 +855,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$company_id\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Mcp/Tools/GetSnapsBatchTool.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: string, identifier\: string\|null, status\: string, media_url\: mixed, last_error\: string\|null\}, Closure\(App\\Models\\Snap\)\: array\{id\: string, identifier\: string\|null, status\: string, media_url\: mixed, last_error\: string\|null\} given\.$#'
-			identifier: argument.type
 			count: 1
 			path: app/Mcp/Tools/GetSnapsBatchTool.php
 

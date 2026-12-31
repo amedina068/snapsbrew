@@ -17,6 +17,8 @@ docker logs -f snapsbrew
 # Open the setup URL on the last line of the log.
 ```
 
+Open the app only at the address of `APP_URL`. The default is `http://localhost:8080`. At another address, the pages do not load their styles and scripts, and the editor does not start. For another host port or an address of your local network, set the address. For example, use `-p 9000:8080 -e APP_URL=http://localhost:9000`.
+
 You need no `.env` file, no keys and no database server. The setup page creates the owner account and adds six starter templates. Headless Chromium runs inside the container, so a render needs no outside service.
 
 Snapsbrew is a Laravel 13 app with a Vue 3 editor.
@@ -55,7 +57,7 @@ HTTPS is automatic. Caddy gets the certificate on the first request. `APP_DOMAIN
 
 To put the app behind your own proxy, or to send mail, read [Reverse proxy and TLS](https://snapsbrew.com/docs/self-hosting/reverse-proxy-and-tls) and [Configuration](https://snapsbrew.com/docs/self-hosting/configuration).
 
-A version tag (`v0.1.0` and later) publishes the image for `linux/amd64` and `linux/arm64`. Before the first tag, build the image from a clone: `docker build -t ghcr.io/amedina068/snapsbrew .`
+A version tag (`v0.1.0` and later) publishes the image for `linux/amd64` and `linux/arm64`. To build the image from a clone, run `docker build -t ghcr.io/amedina068/snapsbrew .`
 
 ## Install with an AI agent
 

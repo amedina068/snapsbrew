@@ -56,7 +56,7 @@
         <span class="text-sm text-gray-500">{{ $templateLayers->count() }} total</span>
       </div>
 
-      <x-ui.table>
+      <x-ui.table caption="Layers">
         <x-slot name="head">
           <x-ui.th>Layer</x-ui.th>
           <x-ui.th>Type</x-ui.th>

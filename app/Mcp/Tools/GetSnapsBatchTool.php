@@ -57,10 +57,11 @@ class GetSnapsBatchTool extends Tool
      */
     private function items(SnapImport $import): array
     {
-        // `media` is eager loaded because `imageUrl` reads the media collection.
+        // `media` is eager loaded because `imageUrl` reads the media collection,
+        // and the source version because `warnings` reads its layers.
         // Without it a 100-item batch runs 100 extra queries.
         return $import->snaps()
-            ->with('media')
+            ->with(['media', 'sourceTemplateVersion'])
             ->orderBy('id')
             ->get()
             ->map(fn (Snap $snap) => [
@@ -69,6 +70,7 @@ class GetSnapsBatchTool extends Tool
                 'status' => $snap->status,
                 'media_url' => $snap->status === Snap::STATUS_COMPLETED ? $snap->imageUrl : null,
                 'last_error' => $snap->last_error,
+                'warnings' => $snap->warnings,
             ])->all();
     }
 

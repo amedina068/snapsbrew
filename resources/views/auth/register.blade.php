@@ -5,6 +5,8 @@
 @endphp
 
 <x-auth-layout>
+  <x-slot name="title">Create an account</x-slot>
+
   <x-auth.split
     kicker="open 24 hours"
     headline="A thousand on-brand assets in one click."
@@ -46,7 +48,7 @@
         <input id="password" name="password" type="password" autocomplete="new-password" required class="{{ $inputClass }}">
       </div>
 
-      <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-full border-[3px] border-atomic-ink bg-atomic-coral px-7 py-3.5 font-sans text-lg font-bold text-atomic-cream shadow-atomic transition hover:translate-x-[3px] hover:translate-y-[3px] hover:bg-atomic-coral-dk hover:shadow-[3px_3px_0_0_#211d1a] focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-atomic-ink">
+      <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-full border-[3px] border-atomic-ink bg-atomic-coral-dk px-7 py-3.5 font-sans text-lg font-bold text-atomic-cream shadow-atomic transition hover:translate-x-[3px] hover:translate-y-[3px] hover:bg-atomic-coral-deep hover:shadow-[3px_3px_0_0_#211d1a] focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-atomic-ink">
         Create free account <span aria-hidden="true">&rarr;</span>
       </button>
     </form>

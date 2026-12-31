@@ -1,6 +1,6 @@
 # End-to-end tests (Playwright)
 
-The specs in this folder drive the app in Chromium through the main flows: the guest pages, sign-in, sign-up with the first onboarding step, and the copy of a starting template into an account.
+The specs in this folder drive the app in Chromium through the main flows: the guest pages, sign-in, sign-up with the first onboarding step, and the copy of a starting template into an account. `accessibility.spec.ts` opens the pages of the app and runs axe on them.
 
 ## Run the suite
 
@@ -15,8 +15,9 @@ The suite needs no `.env`. Playwright starts the server itself (`webServer` in `
 
 1. `node tests/e2e/support/prepare-env.mjs` writes `.env.e2e` from `.env.example`, with a new `APP_KEY`, and an empty SQLite file in the temp directory of the OS.
 2. `npm run build` builds the Vite assets. The suite does not use the Vite dev server. If `public/hot` exists, step 1 stops with an error.
-3. `php artisan migrate:fresh --seed --seeder=E2eSeeder --env=e2e` makes the database. `database/seeders/E2eSeeder.php` creates the user `e2e@example.test` with the password `password`, one starting template and one template of that user.
+3. `php artisan migrate:fresh --seed --seeder=E2eSeeder --env=e2e` makes the database. `database/seeders/E2eSeeder.php` creates the user `e2e@example.test` with the password `password`, one starting template and one record for each detail page. This user is the owner of the instance.
 4. `php artisan serve --env=e2e` serves the app on `http://127.0.0.1:8787`.
+5. A second server on the next port has a database with no user. Only the test of the setup page uses it.
 
 Each run starts from the same state. Playwright never reuses a running server.
 
@@ -25,7 +26,9 @@ Each run starts from the same state. Playwright never reuses a running server.
 | Variable | Default | Use |
 |---|---|---|
 | `E2E_PORT` | `8787` | The port of the server. Set it when the port is in use. |
+| `E2E_SETUP_PORT` | `E2E_PORT` + 1 | The port of the second server. |
 | `E2E_DB_DATABASE` | `<temp dir>/snapsbrew-e2e-<hash>.sqlite` | The SQLite file. On a btrfs disk, a file in the checkout makes `migrate:fresh` take minutes, because each migration syncs the file to disk. |
+| `E2E_RENDERER_PORT` | `E2E_PORT` + 10 | The port of the renderer. |
 | `E2E_BROWSER_CHANNEL` | empty | Set `chrome` to use the installed Google Chrome when the Playwright Chromium does not run on your OS. |
 
 `.env.e2e` is in `.gitignore`. Do not commit it, because it holds the generated `APP_KEY`.
@@ -34,13 +37,25 @@ Each run starts from the same state. Playwright never reuses a running server.
 
 - Mail goes to the `array` mailer, the queue is `sync`, and broadcasting is off.
 - The MCP routes are off (`MCP_ENABLED=false`).
-- The renderer points to `http://127.0.0.1:9`, so a render fails at once. No browserless service and no local Chrome renders run.
+- The renderer points to a port that nothing uses, so a render fails at once. No browserless service and no local Chrome renders run. A save in the editor renders a preview, so `editor.spec.ts` starts a fake renderer on this port (`support/fake-renderer.ts`).
 - Each page aborts every request to a host other than the app, for example Google Fonts (`tests/e2e/fixtures.ts`).
+
+## The template editor
+
+`editor.spec.ts` types in the inspector as a person does and makes sure that no edit is lost. To run only this spec, use `npm run test:editor`. The seeder adds a template with two text layers for it.
 
 ## Flows that the suite does not cover
 
 - Generate a snap, and "Finish" in the onboarding wizard. Both render an image through the browserless service. The sign-up spec stops at the second onboarding step for this reason.
-- The template editor. `npm run test:editor` covers it (`tests/browser`).
+- The save of a template that has a v2 editor document. `npm run test:editor-v2-save` covers it (`tests/browser`).
+
+## Accessibility
+
+`accessibility.spec.ts` runs axe with the rules of WCAG 2.0, 2.1 and 2.2 (A and AA) and the best practices. It scans each page at 1280 px, at 1280 px with a dark operating system, and at 390 px. The test also fails when a page scrolls to the side.
+
+- If you add a page, add its address to `accessibility.spec.ts`.
+- If the test finds a fault, correct the page. Do not switch off a rule.
+- If a fault must stay, give `expectAccessible()` its rule, its element and the reason.
 
 ## Write a spec
 

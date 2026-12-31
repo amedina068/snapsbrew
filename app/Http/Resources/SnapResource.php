@@ -35,7 +35,7 @@ class SnapResource extends JsonResource
             'webhook_url' => $this->webhook_url,
             'completed_at' => $this->completed_at,
             'last_error' => $this->last_error,
-            'warnings' => $snap->render_warnings,
+            'warnings' => $snap->warnings,
             'variants' => json_decode($this->variants, true),
             'template_id' => optional($this->template)->uuid,
             'template_title' => optional($this->template)->title,

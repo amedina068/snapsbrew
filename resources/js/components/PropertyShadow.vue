@@ -34,7 +34,7 @@
             <sb-editor-input
               type="number"
               :value="shadowBlur"
-              @change="updateLayerProperty('blur-sm', $event)"
+              @change="updateLayerProperty('blur', $event)"
               id="shadow_blur"
             />
           </div>
@@ -81,8 +81,8 @@
   const store = useStore()
   const setUndo = payload => store.commit('setUndo', payload)
   const layer = computed(() => store.state.selectedLayer)
-  const layerHasShadow = computed(() => Object.keys(store.getters.property(layer.value.id, 'shadow-sm')).length)
-  const shadow = computed(() => store.getters.property(layer.value.id, 'shadow-sm').value)
+  const layerHasShadow = computed(() => Object.keys(store.getters.property(layer.value.id, 'shadow')).length)
+  const shadow = computed(() => store.getters.property(layer.value.id, 'shadow').value)
   const shadowX = computed(() => shadow.value ? shadow.value.x : null)
   const shadowY = computed(() => shadow.value ? shadow.value.y : null)
   const shadowBlur = computed(() => shadow.value ? shadow.value.blur : null)
@@ -94,7 +94,7 @@
         action: 'removeLayerProperties',
         payload: {
           layerId: layer.value.id,
-          properties: [ 'shadow-sm' ]
+          properties: [ 'shadow' ]
         }
       }
     ]
@@ -106,7 +106,7 @@
           layerId: layer.value.id,
           properties: [
             {
-              name: 'shadow-sm',
+              name: 'shadow',
               value: {
                 color: 'rgba(0,0,0,.25)',
                 blur: 6,
@@ -125,7 +125,7 @@
     store.commit('addLayerProperties', {
       layerId: layer.value.id,
       properties: [
-        {name: 'shadow-sm', value: {
+        {name: 'shadow', value: {
           color: 'rgba(0,0,0,.25)',
           blur: 6,
           spread: 1,
@@ -138,15 +138,15 @@
 
   const updateLayerProperty = (property, value) => {
     const undoActions = [
-      { action: 'updateLayerProperty', payload: { layerId: layer.value.id, propertyName: 'shadow-sm', propertyValue: shadow.value } }
+      { action: 'updateLayerProperty', payload: { layerId: layer.value.id, propertyName: 'shadow', propertyValue: shadow.value } }
     ]
     const redoActions = [
-      { action: 'updateLayerProperty', payload: { layerId: layer.value.id, propertyName: 'shadow-sm', propertyValue: {...shadow.value, [property]:value } } }
+      { action: 'updateLayerProperty', payload: { layerId: layer.value.id, propertyName: 'shadow', propertyValue: {...shadow.value, [property]:value } } }
     ]
     setUndo({ undoActions, redoActions })
     store.commit('updateLayerProperty', {
       layerId: layer.value.id,
-      propertyName: 'shadow-sm',
+      propertyName: 'shadow',
       propertyValue: {...shadow.value, [property]:value }
     })
 
@@ -160,7 +160,7 @@
           layerId: layer.value.id,
           properties: [
             {
-              name: 'shadow-sm',
+              name: 'shadow',
               value: {
                 color: shadowColor.value,
                 blur: shadowBlur.value,
@@ -178,14 +178,14 @@
         action: 'removeLayerProperties',
         payload: {
           layerId: layer.value.id,
-          properties: [ 'shadow-sm' ]
+          properties: [ 'shadow' ]
         }
       }
     ]
     setUndo({ undoActions, redoActions })
     store.commit('removeLayerProperties', {
       layerId: layer.value.id,
-      properties: [ 'shadow-sm' ]
+      properties: [ 'shadow' ]
     })
   }
 </script>

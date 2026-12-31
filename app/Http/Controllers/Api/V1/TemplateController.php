@@ -24,10 +24,14 @@ class TemplateController extends Controller
 
         $templates = Template::query()
             ->where('company_id', Auth::user()->company_id)
-            ->select('uuid', 'title', 'width', 'height', 'layers', 'created_at')
+            // The cursor reads `id`. Without it, the cursor of the next page
+            // holds a null and that page fails. The response does not show it.
+            ->select('id', 'uuid', 'title', 'width', 'height', 'layers', 'created_at')
+            ->orderBy('id')
             ->cursorPaginate();
 
         foreach ($templates->items() as $template) {
+            $template->makeHidden('id');
             $template->setAttribute(
                 'layers',
                 (new TemplateLayerParser(json_decode($template->layers, true)))->parse()
@@ -123,7 +127,7 @@ class TemplateController extends Controller
 
         $preset = TemplateSizes::find($validated['size'] ?? null);
 
-        $template = Template::create(self::withSize($preset, [
+        $template = new Template(self::withSize($preset, [
             'user_id' => Auth::id(),
             'company_id' => Auth::user()->company_id,
             'title' => $validated['title'],
@@ -136,7 +140,7 @@ class TemplateController extends Controller
             'groups' => isset($validated['groups']) ? json_encode($validated['groups']) : null,
         ]));
 
-        $template->generatePreviewImage();
+        $template->saveWithPreview();
 
         return ApiResponse::data(self::summaryFields($template), 'Template created successfully');
     }

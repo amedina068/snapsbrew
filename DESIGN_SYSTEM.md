@@ -27,9 +27,10 @@ Defined as Tailwind theme colors under the `atomic` namespace.
 | `atomic-cream`   | `#f5ecd7` | Default page background — warm aged paper        |
 | `atomic-ink`     | `#211d1a` | Text, borders, hard shadows — near-black brown   |
 | `atomic-aqua`    | `#1fb5b8` | Primary brand — turquoise diner tile             |
-| `atomic-aqua-dk` | `#0c7e85` | Aqua hover / depth                               |
-| `atomic-coral`   | `#f0573f` | Accent + primary CTA — atomic tomato red         |
-| `atomic-coral-dk`| `#c63d2a` | Coral hover                                      |
+| `atomic-aqua-dk` | `#0b777e` | Aqua hover / depth                               |
+| `atomic-coral`   | `#ef5138` | Accent, large script words, focus ring           |
+| `atomic-coral-dk`| `#c13c29` | Primary CTA with cream text, small coral text    |
+| `atomic-coral-deep`| `#a83322` | Hover of the primary CTA                       |
 | `atomic-mustard` | `#f2b134` | Secondary accent — butterscotch / starburst      |
 | `atomic-pink`    | `#f4a9b8` | Soft surface tint — bubblegum                    |
 | `atomic-mint`    | `#bfe3cf` | Soft surface tint — pistachio                    |
@@ -38,12 +39,12 @@ Defined as Tailwind theme colors under the `atomic` namespace.
 **Rules**
 - Backgrounds alternate between `atomic-cream` and a saturated band
   (`atomic-aqua`, `atomic-ink`). Never stack two cream sections plain.
-- `atomic-coral` is reserved for primary actions and one hero accent. Do not
+- Coral is reserved for primary actions and one hero accent. Do not
   scatter it.
 - Borders and shadows are always `atomic-ink`. No gray borders, no blurred
   drop shadows.
-- Light text only on `atomic-ink`, `atomic-aqua`, `atomic-coral`,
-  `atomic-aqua-dk`.
+- Light text only on `atomic-ink`, `atomic-coral-dk`, `atomic-aqua-dk`. Cream
+  on `atomic-coral` or `atomic-aqua` does not pass WCAG AA.
 
 ## Typography
 
@@ -100,9 +101,9 @@ Decorative atomic-age elements. Use as section accents, never as noise.
 ### Button — primary
 ```html
 <a class="inline-flex items-center gap-2 rounded-full border-[3px] border-atomic-ink
-          bg-atomic-coral px-7 py-3.5 font-sans font-bold text-lg text-atomic-cream
+          bg-atomic-coral-dk px-7 py-3.5 font-sans font-bold text-lg text-atomic-cream
           shadow-atomic transition hover:translate-x-[3px] hover:translate-y-[3px]
-          hover:bg-atomic-coral-dk hover:shadow-[3px_3px_0_0_#211d1a]
+          hover:bg-atomic-coral-deep hover:shadow-[3px_3px_0_0_#211d1a]
           focus-visible:outline focus-visible:outline-[3px]
           focus-visible:outline-offset-2 focus-visible:outline-atomic-ink">
   Start free trial
