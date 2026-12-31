@@ -66,3 +66,33 @@ describe('ids of the editor', () => {
     expectUnique(ids(store.state.groups))
   })
 })
+
+const keys = () => store.state.layers.map(layer => layer.key)
+const removeFirstLayer = () => store.commit('setLayers', store.state.layers.slice(1))
+
+// ValidLayers.php refuses a save when two layers have the same key.
+describe('keys of the editor', () => {
+  it('gives a new layer a free key after the person removes a layer', async () => {
+    await addTextLayer()
+    await addTextLayer()
+    await addTextLayer()
+    removeFirstLayer()
+    await addTextLayer()
+
+    expect(keys()).toEqual(['layer_2', 'layer_3', 'layer_4'])
+  })
+
+  it('gives each copy a free key, from the canvas and from the list', async () => {
+    await addTextLayer()
+    await addTextLayer()
+    await addTextLayer()
+    removeFirstLayer()
+    const [layer] = store.state.layers
+    store.commit('selectLayer', layer.id)
+
+    await mountWithStore(LayerBlock, { layer }).get('[aria-label="Duplicate layer"]').trigger('click')
+    await mountWithStore(LayoutLayerItem, { layer }).get('[title="Duplicate layer"]').trigger('click')
+
+    expect(keys()).toEqual(['layer_2', 'layer_3', 'layer_4', 'layer_5'])
+  })
+})
