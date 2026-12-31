@@ -59,7 +59,7 @@
             OpenAPI
           </a>
           <a href="{{ url('/') }}"
-             class="inline-flex rounded-full border-[3px] border-atomic-ink bg-atomic-coral px-4 py-1.5 text-sm font-bold text-atomic-cream shadow-[3px_3px_0_0_#f5ecd7] transition hover:translate-x-[2px] hover:translate-y-[2px] hover:bg-atomic-coral-dk hover:shadow-none">
+             class="inline-flex rounded-full border-[3px] border-atomic-ink bg-atomic-coral-dk px-4 py-1.5 text-sm font-bold text-atomic-cream shadow-[3px_3px_0_0_#f5ecd7] transition hover:translate-x-[2px] hover:translate-y-[2px] hover:bg-atomic-coral-deep hover:shadow-none">
             Back to app
           </a>
         </nav>

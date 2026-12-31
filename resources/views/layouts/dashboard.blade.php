@@ -26,7 +26,7 @@
     <div class="min-h-full bg-slate-50">
       <x-dashboard-topbar />
     
-      <div class="py-4">
+      <main class="py-4">
         {{-- Not a <header>: the top bar is the only banner landmark of the page. --}}
         <div>
           <div class="px-4 sm:px-6 lg:px-8">
@@ -43,7 +43,7 @@
             </div>
           </div>
         </div>
-        <main>
+        <div>
           <div class="px-4 sm:px-6 lg:px-8">
             {{-- The messages can hold user text, so v-pre stops Vue from compiling them. --}}
             @if (session('success'))
@@ -69,8 +69,8 @@
               </div>
             @endif
           </div>
-        </main>
-      </div>
+        </div>
+      </main>
     </div>
     <template-actions-modal />
   </div>

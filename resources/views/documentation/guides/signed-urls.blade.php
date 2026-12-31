@@ -44,7 +44,7 @@
     browser.
   </p>
 
-  <div class="mt-4 -mx-1 overflow-x-auto">
+  <div class="mt-4 -mx-1 overflow-x-auto" role="region" aria-label="Parameters of the signature" tabindex="0">
     <table class="w-full min-w-136 text-left text-base">
       <thead>
         <tr class="border-b-[3px] border-atomic-ink">
@@ -101,11 +101,11 @@
 
   @foreach (['PHP' => 'sign.php', 'JavaScript (Node.js)' => 'sign.mjs', 'Python' => 'sign.py', 'Ruby' => 'sign.rb'] as $language => $file)
     <h3 class="mt-7 font-display text-lg tracking-tight">{{ $language }}</h3>
-    <pre class="mt-4 overflow-x-auto rounded-xl border-[3px] border-atomic-ink bg-atomic-ink px-5 py-4 text-sm leading-6 text-atomic-cream"><code>{{ file_get_contents(resource_path('docs/signed-urls/'.$file)) }}</code></pre>
+    <pre tabindex="0" class="mt-4 overflow-x-auto rounded-xl border-[3px] border-atomic-ink bg-atomic-ink px-5 py-4 text-sm leading-6 text-atomic-cream"><code>{{ file_get_contents(resource_path('docs/signed-urls/'.$file)) }}</code></pre>
   @endforeach
 
   <p class="mt-7 text-atomic-ink">For example, in PHP:</p>
-  <pre class="mt-4 overflow-x-auto rounded-xl border-[3px] border-atomic-ink bg-atomic-ink px-5 py-4 text-sm leading-6 text-atomic-cream"><code>$url = snapsbrew_signed_url(
+  <pre tabindex="0" class="mt-4 overflow-x-auto rounded-xl border-[3px] border-atomic-ink bg-atomic-ink px-5 py-4 text-sm leading-6 text-atomic-cream"><code>$url = snapsbrew_signed_url(
     '{{ rtrim(config('app.url'), '/') }}',
     config('services.snapsbrew.signed_url_key'), // your signed URL key
     'a1b2c3d4-0000-4000-8000-000000000000',      // template UUID
@@ -123,7 +123,7 @@
     follow it without noticing the difference.
   </p>
 
-  <pre class="mt-4 overflow-x-auto rounded-xl border-[3px] border-atomic-ink bg-atomic-ink px-5 py-4 text-sm leading-6 text-atomic-cream"><code>&lt;meta property="og:image" content="{{ rtrim(config('app.url'), '/') }}/signed-url/image.jpg?template_id=a1b2c3d4&amp;variants=...&amp;signature=..."&gt;
+  <pre tabindex="0" class="mt-4 overflow-x-auto rounded-xl border-[3px] border-atomic-ink bg-atomic-ink px-5 py-4 text-sm leading-6 text-atomic-cream"><code>&lt;meta property="og:image" content="{{ rtrim(config('app.url'), '/') }}/signed-url/image.jpg?template_id=a1b2c3d4&amp;variants=...&amp;signature=..."&gt;
 
 &lt;img src="{{ rtrim(config('app.url'), '/') }}/signed-url/image.jpg?template_id=a1b2c3d4&amp;variants=...&amp;signature=..." alt="Share card"&gt;</code></pre>
 

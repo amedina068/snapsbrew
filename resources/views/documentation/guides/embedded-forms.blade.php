@@ -38,7 +38,7 @@
   <p class="mt-3 text-atomic-ink">
     Every form comes with two ready-to-use links:
   </p>
-  <div class="mt-4 -mx-1 overflow-x-auto">
+  <div class="mt-4 -mx-1 overflow-x-auto" role="region" aria-label="Links of a form" tabindex="0">
     <table class="w-full min-w-136 text-left text-base">
       <thead>
         <tr class="border-b-[3px] border-atomic-ink">
@@ -64,13 +64,13 @@
   <p class="mt-3 text-atomic-ink">
     Drop the form into a page with an iframe:
   </p>
-  <pre class="mt-4 overflow-x-auto rounded-xl border-[3px] border-atomic-ink bg-atomic-ink px-5 py-4 text-sm leading-6 text-atomic-cream"><code>&lt;iframe src="{{ rtrim(config('app.url'), '/') }}/embedded-form/&lt;formUuid&gt;?signature=&lt;sig&gt;"
+  <pre tabindex="0" class="mt-4 overflow-x-auto rounded-xl border-[3px] border-atomic-ink bg-atomic-ink px-5 py-4 text-sm leading-6 text-atomic-cream"><code>&lt;iframe src="{{ rtrim(config('app.url'), '/') }}/embedded-form/&lt;formUuid&gt;?signature=&lt;sig&gt;"
         width="100%" height="640" frameborder="0"&gt;&lt;/iframe&gt;</code></pre>
 
   <p class="mt-7 text-atomic-ink">
     Or send the layer values yourself:
   </p>
-  <pre class="mt-4 overflow-x-auto rounded-xl border-[3px] border-atomic-ink bg-atomic-ink px-5 py-4 text-sm leading-6 text-atomic-cream"><code>curl -X POST '{{ rtrim(config('app.url'), '/') }}/api/v1/embedded-forms/&lt;formUuid&gt;?signature=&lt;sig&gt;' \
+  <pre tabindex="0" class="mt-4 overflow-x-auto rounded-xl border-[3px] border-atomic-ink bg-atomic-ink px-5 py-4 text-sm leading-6 text-atomic-cream"><code>curl -X POST '{{ rtrim(config('app.url'), '/') }}/api/v1/embedded-forms/&lt;formUuid&gt;?signature=&lt;sig&gt;' \
   -F 'layers[headline]=Summer sale' \
   -F 'layers[logo]=@logo.png'</code></pre>
 
