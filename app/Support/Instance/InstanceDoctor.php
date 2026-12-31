@@ -2,13 +2,19 @@
 
 namespace App\Support\Instance;
 
+use App\Contracts\PageScreenshotter;
 use App\Contracts\SnapRenderer;
+use App\Exceptions\RenderProxyMissing;
 use App\Models\User;
+use App\Rendering\RenderProxy;
 use App\Support\CompanyOwners;
+use App\Support\OldPublicFiles;
 use Closure;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
 use Laravel\Passport\Passport;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\NullOutput;
 use Throwable;
@@ -98,12 +104,15 @@ class InstanceDoctor
             'fonts_cache' => fn () => $this->fontsCache(),
             'renderer' => fn () => $this->renderer(),
             'test_render' => fn () => $this->testRender(),
+            'render_proxy' => fn () => $this->renderProxy(),
             'queue_heartbeat' => fn () => $this->queueHeartbeat(),
             'scheduler_heartbeat' => fn () => $this->schedulerHeartbeat(),
             'cache_store' => fn () => $this->cacheStore(),
             'mail' => fn () => $this->mail(),
             'owner' => fn () => $this->owner(),
             'company_owners' => fn () => $this->companyOwners(),
+            'public_snap_text' => fn () => $this->publicSnapText(),
+            'old_pdf_names' => fn () => $this->oldPdfNames(),
         ];
     }
 
@@ -254,6 +263,24 @@ class InstanceDoctor
         return $this->ok('test_render', "A 16x16 test render took {$milliseconds} ms.") + ['duration_ms' => $milliseconds];
     }
 
+    /** The page of the proxy opens only in a browser that uses the proxy. */
+    private function renderProxy(): array
+    {
+        if (! $this->rendererReachable) {
+            return $this->result('render_proxy', self::FAIL, 'The render proxy test did not run, because the renderer does not answer.', 'Correct the renderer check first.');
+        }
+
+        try {
+            app(PageScreenshotter::class)->screenshotUrlBase64(RenderProxy::SELF_TEST_URL, 16, 16, false);
+        } catch (RenderProxyMissing $exception) {
+            return $this->result('render_proxy', self::WARN, $exception->getMessage().' The images of a snap can also reach internal addresses.', 'Read "The render proxy" in deploy/README.md.');
+        } catch (Throwable) {
+            return $this->result('render_proxy', self::FAIL, 'The render browser does not use the render proxy, or the proxy does not answer. A page can reach internal addresses of this server.', 'Start the proxy and set the proxy flags of the browser. Read "The render proxy" in deploy/README.md.');
+        }
+
+        return $this->ok('render_proxy', 'The render browser uses the render proxy.');
+    }
+
     private function queueHeartbeat(): array
     {
         if (config('queue.default') === 'sync') {
@@ -346,6 +373,46 @@ class InstanceDoctor
             "{$count} no active owner: {$names}".($more > 0 ? " and {$more} more" : '').'. Nobody in these companies can change the roles or manage the members.',
             'Make an active user the owner of each company. '.$commands.($more > 0 ? ' The companies list has the other companies.' : ''),
         ) + ['companies' => $companies];
+    }
+
+    /** Version 0.1.0 wrote the text of each snap to the public media disk. */
+    private function publicSnapText(): array
+    {
+        return $this->oldFiles(
+            'public_snap_text',
+            OldPublicFiles::publicText(),
+            'No text of a snap is on a public disk.',
+            'text files of old snaps are on a public disk. The scheduler deletes them in parts.',
+            'To delete them now, run php artisan snaps:delete-public-text. If you use a CDN, then purge its cache.',
+        );
+    }
+
+    /** Version 0.1.0 gave each PDF a name that is not random. */
+    private function oldPdfNames(): array
+    {
+        return $this->oldFiles(
+            'old_pdf_names',
+            OldPublicFiles::pdfs(),
+            'Each PDF has a random name.',
+            'PDF files of an old version have a name that is not random.',
+            'Run php artisan snaps:rename-old-pdfs. It explains what changes before it renames a file.',
+        );
+    }
+
+    /**
+     * @param  Builder<Media>  $files
+     */
+    private function oldFiles(string $id, Builder $files, string $ok, string $problem, string $fix): array
+    {
+        try {
+            $count = $files->count();
+        } catch (Throwable) {
+            return $this->result($id, self::FAIL, 'The stored files cannot be read, because the database does not answer.', 'Correct the database and migrations checks first.');
+        }
+
+        return $count === 0
+            ? $this->ok($id, $ok)
+            : $this->result($id, self::WARN, "{$count} {$problem}", $fix) + ['count' => $count];
     }
 
     private function repair(string $id): void

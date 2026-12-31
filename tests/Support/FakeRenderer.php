@@ -9,8 +9,7 @@ use App\Contracts\SnapRenderer;
  *
  * Returns a valid 20x20 base64 PNG (decodable by GD for media conversions),
  * matching the FAKE_PNG used in ToolsApiTest. Records the document HTML it was
- * asked to render so tests can assert on the markup (e.g. watermark presence is
- * checked on the stored snap content, not here).
+ * asked to render so tests can assert on the markup.
  */
 class FakeRenderer implements SnapRenderer
 {
@@ -22,6 +21,12 @@ class FakeRenderer implements SnapRenderer
 
     /** @var array<int, array{format: string, transparent: bool, width: int, height: int}> */
     public array $screenshotCalls = [];
+
+    /** The text of a snap goes away after the render, so a test reads it here. */
+    public function lastDocument(): string
+    {
+        return end($this->renderedDocuments) ?: '';
+    }
 
     public function screenshotBase64(string $html, int $width, int $height, string $format = 'png', bool $transparent = false): string
     {

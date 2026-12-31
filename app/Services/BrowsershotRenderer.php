@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Contracts\PageScreenshotter;
 use App\Contracts\SnapRenderer;
+use App\Exceptions\RenderProxyMissing;
 use App\Rendering\RenderDocument;
+use App\Rendering\RenderProxy;
 use Spatie\Browsershot\Browsershot;
 use Symfony\Component\Process\ExecutableFinder;
 
@@ -15,9 +17,16 @@ use Symfony\Component\Process\ExecutableFinder;
  * already running, for example the Chromium service of the image on
  * `http://127.0.0.1:9222`. Without it, or when that Chrome does not answer,
  * Browsershot starts a new Chrome for each render, which is much slower.
+ *
+ * Chrome opens every connection through the render proxy. BROWSERSHOT_PROXY
+ * names the proxy of the running Chrome, which must have the flags of
+ * `RenderProxy::chromeArguments()`. A new Chrome with no BROWSERSHOT_PROXY
+ * gets its own proxy for the render.
  */
 class BrowsershotRenderer implements PageScreenshotter, SnapRenderer
 {
+    private ?RenderProxy $proxy = null;
+
     public function screenshotBase64(string $html, int $width, int $height, string $format = 'png', bool $transparent = false): string
     {
         $browsershot = $this->configure(Browsershot::html(app(RenderDocument::class)->prepare($html)))
@@ -32,11 +41,15 @@ class BrowsershotRenderer implements PageScreenshotter, SnapRenderer
             $browsershot->transparentBackground();
         }
 
-        return $browsershot->base64Screenshot();
+        return $this->finish(fn () => $browsershot->base64Screenshot());
     }
 
     public function screenshotUrlBase64(string $url, int $width, int $height, bool $fullPage): string
     {
+        if ($this->remoteInstanceUrl() && ! $this->proxyUrl()) {
+            throw new RenderProxyMissing('BROWSERSHOT_PROXY');
+        }
+
         $browsershot = $this->configure(Browsershot::url($url))
             ->windowSize($width, $height)
             ->waitUntilNetworkIdle()
@@ -46,7 +59,7 @@ class BrowsershotRenderer implements PageScreenshotter, SnapRenderer
             $browsershot->fullPage();
         }
 
-        return $browsershot->base64Screenshot();
+        return $this->finish(fn () => $browsershot->base64Screenshot());
     }
 
     public function pdfBase64(string $html, int $width, int $height, $pages = null): string
@@ -60,7 +73,20 @@ class BrowsershotRenderer implements PageScreenshotter, SnapRenderer
             $browsershot->pages($pages);
         }
 
-        return $browsershot->base64Pdf();
+        return $this->finish(fn () => $browsershot->base64Pdf());
+    }
+
+    /**
+     * @param  callable(): string  $render
+     */
+    private function finish(callable $render): string
+    {
+        try {
+            return $render();
+        } finally {
+            $this->proxy?->stop();
+            $this->proxy = null;
+        }
     }
 
     /**
@@ -91,7 +117,28 @@ class BrowsershotRenderer implements PageScreenshotter, SnapRenderer
             $browsershot->setOption('remoteInstanceUrl', $remoteInstance);
         }
 
+        // Browsershot starts a new Chrome when the running one does not
+        // answer. The flags apply to that Chrome too.
+        $proxy = $this->proxyUrl();
+
+        if (! $proxy && ! $remoteInstance) {
+            $this->proxy = RenderProxy::start($this->nodeBinary());
+            $proxy = $this->proxy->url;
+        }
+
+        if ($proxy) {
+            $browsershot->addChromiumArguments(array_map(
+                fn (string $argument) => substr($argument, 2),
+                RenderProxy::chromeArguments($proxy),
+            ));
+        }
+
         return $browsershot;
+    }
+
+    private function proxyUrl(): ?string
+    {
+        return trim((string) config('services.browsershot.proxy')) ?: null;
     }
 
     private function nodeBinary(): string

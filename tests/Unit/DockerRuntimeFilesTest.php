@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Rendering\RenderProxy;
 use App\Support\Queues;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -19,6 +20,23 @@ class DockerRuntimeFilesTest extends TestCase
         $this->assertStringContainsString('--queue='.implode(',', Queues::all()).' ', $run);
     }
 
+    public function test_the_chromium_of_the_image_has_the_flags_of_the_render_proxy()
+    {
+        $run = file_get_contents(base_path('deploy/docker/s6-rc.d/snapsbrew-chromium/run'));
+        $run = str_replace(['"', "'"], '', str_replace('${SNAPSBREW_RENDER_PROXY_PORT:-3128}', '3128', $run));
+
+        foreach (RenderProxy::chromeArguments('http://127.0.0.1:3128') as $argument) {
+            $this->assertStringContainsString("    {$argument} \\\n", $run);
+        }
+    }
+
+    public function test_both_compose_files_give_browserless_the_render_proxy()
+    {
+        foreach (['docker-compose.yml', 'docker-compose.image.yml'] as $file) {
+            $this->assertStringContainsString('BROWSERLESS_PROXY: ${BROWSERLESS_PROXY:-http://web:3128}', file_get_contents(base_path($file)));
+        }
+    }
+
     public static function imageDefaults(): array
     {
         return [
@@ -27,6 +45,7 @@ class DockerRuntimeFilesTest extends TestCase
             ['QUEUE_CONNECTION', 'database'],
             ['RENDER_DRIVER', 'browsershot'],
             ['BROWSERSHOT_INSTANCE', 'http://127.0.0.1:9222'],
+            ['BROWSERSHOT_PROXY', 'http://127.0.0.1:3128'],
             ['BROWSERSHOT_CHROME_PATH', '/usr/lib/chromium/chromium-headless-shell'],
             ['RENDER_ASSET_URL', 'http://127.0.0.1:8080'],
             ['APP_KEY_FILE', '/data/.secrets/app_key'],

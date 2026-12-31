@@ -277,7 +277,9 @@ The v2 editor stores one JSON document for each template. `TemplateDocumentServi
 - `browserless`: `BrowserlessRenderer` posts the HTML to a Browserless service. The Docker setup uses it.
 - `browsershot`: `BrowsershotRenderer` drives Chrome through Node and Puppeteer. With `BROWSERSHOT_INSTANCE`, each render opens a tab in a Chrome that is already running. Without it, each render starts a new Chrome.
 
-Both drivers send the HTML through `App\Rendering\RenderDocument` first. It replaces the Google Fonts link with `@font-face` rules that have `data:` URIs, so a render needs no internet access. `FontLibrary` reads the fonts from `resources/fonts` (the starter fonts) and from `storage/app/fonts` (a cache that the first render with another Google font fills). When `MEDIA_DISK` is `public` and `RENDER_ASSET_URL` is set, it also moves the asset URLs from the `APP_URL` origin to that address. A font that is not available adds a `font_unavailable` item to `RenderWarnings`. `Snap::getImage()` stores the warnings with the image, and the API returns them in `warnings`. The stored snap HTML and the HTML preview keep the Google Fonts link.
+Both drivers send the HTML through `App\Rendering\RenderDocument` first. It replaces the Google Fonts link with `@font-face` rules that have `data:` URIs, so a render needs no internet access. `FontLibrary` reads the fonts from `resources/fonts` (the starter fonts) and from `storage/app/fonts` (a cache that the first render with another Google font fills). When `MEDIA_DISK` is `public` and `RENDER_ASSET_URL` is set, it also moves the asset URLs from the `APP_URL` origin to that address. A font that is not available adds a `font_unavailable` item to `RenderWarnings`. `Snap::getImage()` stores the warnings with the image, and the API returns them in `warnings`. The snap HTML and the HTML preview keep the Google Fonts link.
+
+The render browser opens every connection through the render proxy, `resources/render-proxy/render-proxy.mjs`. `SafeUrl` reads only the first URL, and a page can then redirect the browser to an internal address. The proxy resolves each name one time, refuses private and reserved addresses, and connects to the address that it checked. `App\Rendering\RenderProxy` holds the allowed origins and the Chrome flags. The command `snapsbrew:render-proxy` runs the proxy as a service. Without `BROWSERSHOT_INSTANCE`, each render starts its own proxy.
 
 `PreviewRenderer` returns watermarked HTML for previews. It starts no browser and writes no usage row.
 
@@ -475,11 +477,21 @@ An async snap and a batch post a webhook to their `webhook_url`. The events are 
 
 **Spatie Media Library** stores the files on the disk that `MEDIA_DISK` names (`public`, `s3`, `spaces` or `r2`):
 
-- **Snap**: `image` (the rendered output), `html_content` (the source HTML), `html_head` (fonts and CSS)
+- **Snap**: `image` (the rendered output)
 - **Template**: `preview` (with `thumb` and `description` conversions)
 - **Screenshot**: `image` (with an `image` conversion)
 - **User**: `imagesMedia` (the image library of `GET /v1/media`)
 - **CreativePackageItem**: the file of each package output
+
+The media disk is public. So each new file gets a random name, and no text of a snap goes there. "Private" visibility does not protect a file on Cloudflare R2, because R2 has no permission for each object.
+
+These files stay on a private disk:
+
+- **Snap**: `html_content` (the source HTML) and `html_head` (fonts and CSS). They have the text of the customers. A render writes the two files to the `local` disk (`storage/app`), reads them and deletes them, also when it fails.
+- **EditorAsset**: `source`
+- The files of a spreadsheet import
+
+`App\Support\OldPublicFiles` corrects the files of version 0.1.0. `snaps:delete-public-text` deletes the old snap HTML and keeps the images. `snaps:rename-old-pdfs --force` gives the old PDF files a random name. The doctor checks `public_snap_text` and `old_pdf_names` count the files that stay.
 
 ---
 
@@ -496,6 +508,7 @@ An async snap and a batch post a webhook to their `webhook_url`. The events are 
 | `oauth-clients:prune` | Daily |
 | `queue:prune-failed --hours=720` | Daily at 07:00 UTC |
 | `logs:prune` | Daily at 07:30 UTC |
+| `snaps:delete-public-text --limit=1000` | Every minute, until no old text file stays |
 
 ---
 

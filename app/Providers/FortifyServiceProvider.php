@@ -9,8 +9,10 @@ use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
 use App\Models\CompanyInvitation;
 use App\Support\Registration;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -36,6 +38,18 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::authenticateUsing(new AuthenticateUser);
+
+        // The email of the framework, plus one line about the API tokens.
+        ResetPassword::toMailUsing(fn (object $notifiable, #[\SensitiveParameter] string $token): MailMessage => (new MailMessage)
+            ->subject('Reset Password Notification')
+            ->line('You are receiving this email because we received a password reset request for your account.')
+            ->action('Reset Password', route('password.reset', [
+                'token' => $token,
+                'email' => $notifiable->getEmailForPasswordReset(),
+            ]))
+            ->line('This password reset link will expire in '.config('auth.passwords.'.config('auth.defaults.passwords').'.expire').' minutes.')
+            ->line('The new password ends your other sessions, revokes all your API tokens and disconnects your OAuth applications. Then create a new token for each integration that uses one. Your signed URL keys continue to work.')
+            ->line('If you did not request a password reset, no further action is required.'));
 
         Fortify::loginView(function () {
             return view('auth.login');
@@ -126,7 +140,7 @@ class FortifyServiceProvider extends ServiceProvider
             ];
         });
 
-        // These two routes take the password of a signed-in user. The limit is
+        // These routes take the password of a signed-in user. The limit is
         // per user, so a stolen session cannot guess the password from many IPs.
         RateLimiter::for('password-confirm', function (Request $request) {
             return Limit::perMinute(5)->by('password-confirm:'.$request->user()?->getAuthIdentifier());

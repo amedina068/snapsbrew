@@ -9,11 +9,14 @@ use App\Models\User;
 use App\Support\SignedUrlKeys;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 
 class SignedUrlMiddleware
 {
-    /** The origin of the snap cache key. Never change it: see cacheUrl(). */
-    private const CACHE_ORIGIN = 'https://snapsbrew.com';
+    /** The start of the snap cache key. Never change it: see cacheUrl(). */
+    private const CACHE_URL = 'https://snapsbrew.com/signed-url/image.jpg';
+
+    private const SIGNED_PARAMETERS = ['format', 'template_id', 'transparent', 'variants'];
 
     /**
      * The parameters that this middleware sets on the request. The signature
@@ -28,18 +31,20 @@ class SignedUrlMiddleware
      */
     public function handle(Request $request, Closure $next)
     {
-        // The cache key hashes the full URL. A reserved parameter is not
-        // signed, so a new value on each request missed the cache and forced
-        // a new render. With the reserved parameters refused, every parameter
-        // in the URL is signed, and the key is the signed canonical query plus
-        // the signature. A normal URL keeps the key it always had.
+        // The cache key hashes the query. A reserved parameter is not signed,
+        // so a new value on each request missed the cache and forced a new
+        // render. With the reserved parameters refused, every parameter in the
+        // query is signed. A normal URL keeps the key it always had.
         foreach (array_keys($request->all()) as $name) {
             if (in_array(strtolower((string) $name), self::RESERVED_PARAMETERS, true)) {
                 abort(400, 'The signed URL has a reserved parameter.');
             }
         }
 
-        $template = $this->getTemplate($request->template_id);
+        // Only the query is signed. `$request->input()` also reads a JSON body,
+        // which can carry signed fields that are not in the URL.
+        $query = $this->signedQuery($request);
+        $template = $query === null ? null : $this->getTemplate($query['template_id'] ?? '');
 
         // A deactivated owner of the template gets no render and no cached
         // image, the same as a template that does not exist.
@@ -50,10 +55,10 @@ class SignedUrlMiddleware
         // Fold the published version into the cache key (F8) so publishing a new
         // version busts the md5(fullUrl) dedup and stops serving a retracted
         // render. Missing version ⇒ empty suffix (back-compat for unpublished).
-        $identifier = md5($this->cacheUrl($request).'|v='.($template->published_version_id ?? ''));
+        $identifier = md5($this->cacheUrl($query).'|v='.($template->published_version_id ?? ''));
 
         // A cached snap is served before the signature check. The cache key
-        // hashes the full URL with its signature, and only a URL with a valid
+        // hashes the query with its signature, and only a URL with a valid
         // signature renders a snap. So a hit is a URL that a valid key signed.
         // A revoked key keeps the images that it already rendered, but it
         // cannot render a new image.
@@ -63,7 +68,7 @@ class SignedUrlMiddleware
             return redirect($snap->imageUrl);
         }
 
-        $apiKey = $this->resolveApiKey($request, $template);
+        $apiKey = $this->resolveApiKey($query, $template);
 
         if (! $apiKey) {
             return response()->file(public_path('/images/default-img.png'));
@@ -71,7 +76,7 @@ class SignedUrlMiddleware
 
         // The usage log names the user whose key signed the URL.
         $apiLog = ApiLog::create([
-            'request' => json_encode($request->all()),
+            'request' => json_encode($query),
             'user_id' => $apiKey['user_id'],
             'url' => $request->fullUrl(),
             'method' => $request->method(),
@@ -80,15 +85,9 @@ class SignedUrlMiddleware
             'type' => 'signed_url',
         ]);
 
-        $request->merge([
-            'api_log_uuid' => $apiLog->uuid,
-        ]);
-
-        $request->merge([
+        $request->attributes->add([
+            'api_log' => $apiLog,
             'identifier' => $identifier,
-        ]);
-
-        $request->merge([
             'template' => $template,
         ]);
 
@@ -96,28 +95,66 @@ class SignedUrlMiddleware
     }
 
     /**
-     * The URL that the snap cache key hashes. It keeps the origin that every
-     * existing snap was cached under, so the key does not depend on the host
-     * that serves the request. A key with the request host misses the cache on
-     * a new host, and each image renders again.
+     * The parameters of the query, or null when they are not a flat list.
+     *
+     * The signature covers `name=value` pairs that `&` joins, with no escape.
+     * So a name with `=` or `&`, or a value that holds another parameter, can
+     * give the same signature to a different request.
+     *
+     * @return array<string, string>|null
      */
-    private function cacheUrl(Request $request): string
+    private function signedQuery(Request $request): ?array
     {
-        return self::CACHE_ORIGIN.substr($request->fullUrl(), strlen($request->root()));
+        $query = [];
+
+        foreach ($request->query->all() as $name => $value) {
+            if (is_array($value) || strpbrk((string) $name, '=&') !== false) {
+                return null;
+            }
+
+            foreach (self::SIGNED_PARAMETERS as $parameter) {
+                if (str_contains((string) $value, "&{$parameter}=")) {
+                    return null;
+                }
+            }
+
+            $query[$name] = (string) $value;
+        }
+
+        return $query;
     }
 
     /**
+     * The URL that the snap cache key hashes. It comes from the parameters and
+     * not from the text of the request, because one signed URL has many
+     * spellings: an encoded letter in the path, or a space that the app trims.
+     *
+     * It keeps the origin that every existing snap was cached under, so the
+     * key does not depend on the host that serves the request. Another key
+     * misses the cache, and each image renders again.
+     *
+     * @param  array<string, string>  $query
+     */
+    private function cacheUrl(array $query): string
+    {
+        ksort($query);
+
+        return self::CACHE_URL.'?'.http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+    }
+
+    /**
+     * @param  array<string, string>  $query
      * @return array{id: int, token_id: int, user_id: int}|null
      */
-    private function resolveApiKey(Request $request, Template $template): ?array
+    private function resolveApiKey(array $query, Template $template): ?array
     {
-        $signature = $request->input('signature');
+        $signature = $query['signature'] ?? '';
 
-        if (! is_string($signature) || $signature === '') {
+        if ($signature === '') {
             return null;
         }
 
-        $fields = $request->except(['signature', 'identifier', 'api_log_uuid']);
+        $fields = Arr::except($query, 'signature');
 
         $fields = collect($fields)
             ->sortKeys()

@@ -177,6 +177,8 @@ Give the human these items:
 | The browser cannot open the domain | Run `getent hosts <domain>`. It must return the IP address of the server. If not, the DNS record is missing. |
 | No HTTPS certificate | Make sure that ports 80 and 443 are open in the firewall. Caddy needs both. |
 | The setup URL is lost | Run `docker exec snapsbrew php artisan snapsbrew:setup-url --json`. |
-| A user cannot log in | Run `docker exec snapsbrew php artisan snapsbrew:user:password <email> --generate --json`. |
+| A user cannot log in | CAUTION: The next command revokes all the API tokens of the user. It also disconnects the OAuth applications. Each integration of the user then needs a new token. Tell the human first. Then run `docker exec snapsbrew php artisan snapsbrew:user:password <email> --generate --json`. Give `login_url` to the user. It logs the user in one time, for 15 minutes, also when the login has too many attempts. |
 | A company has no active owner | Run `docker exec snapsbrew php artisan snapsbrew:user:role <email> owner --json`. The doctor check `company_owners` gives the email. |
+| The doctor check `public_snap_text` warns | Run `docker exec snapsbrew php artisan snaps:delete-public-text`. If the instance uses a CDN, then tell the human to purge its cache. |
+| The doctor check `old_pdf_names` warns | CAUTION: The rename stops the links that people have to the old PDF files. Tell the human first. Then run `docker exec snapsbrew php artisan snaps:rename-old-pdfs --force`. If the instance uses a CDN, then tell the human to purge its cache. |
 | A render fails | Run `snapsbrew:doctor --json --no-interaction`. Report the render check. |

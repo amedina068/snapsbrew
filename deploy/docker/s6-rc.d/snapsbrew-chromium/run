@@ -20,6 +20,10 @@ mkdir -p "$XDG_CACHE_HOME/fontconfig" "$XDG_CONFIG_HOME"
 # The container has no user namespaces, so the Chromium sandbox cannot start.
 # Chromium writes a line for each start and each tab. The log shows only the
 # exit status (see the finish script).
+#
+# Every connection goes through the render proxy (the service
+# snapsbrew-render-proxy), also a connection to a loopback address and WebRTC.
+# The flags are the ones of App\Rendering\RenderProxy::chromeArguments().
 exec /usr/lib/chromium/chromium-headless-shell \
     --no-sandbox \
     --disable-gpu \
@@ -30,6 +34,10 @@ exec /usr/lib/chromium/chromium-headless-shell \
     --mute-audio \
     --font-render-hinting=none \
     --user-data-dir=/tmp/chromium-profile \
+    --proxy-server="http://127.0.0.1:${SNAPSBREW_RENDER_PROXY_PORT:-3128}" \
+    --proxy-bypass-list='<-loopback>' \
+    --webrtc-ip-handling-policy=disable_non_proxied_udp \
+    --force-webrtc-ip-handling-policy=disable_non_proxied_udp \
     --remote-debugging-address=127.0.0.1 \
     --remote-debugging-port="${SNAPSBREW_CHROMIUM_PORT:-9222}" \
     about:blank > /dev/null 2>&1

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Actions\Fortify\ResetUserPassword;
 use App\Models\Company;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -267,5 +268,21 @@ class OAuthConnectionsTest extends TestCase
             'client_id' => $client['client_id'],
             'refresh_token' => $refreshToken,
         ])->assertStatus(400);
+    }
+
+    public function test_a_password_reset_ends_every_connection_of_the_user_only(): void
+    {
+        $user = $this->user();
+        $other = $this->user();
+        $mine = [$this->token($user, $this->client('Claude')), $this->token($user, $this->client('Cursor'))];
+        $kept = $this->token($other, $this->client('Claude'));
+
+        app(ResetUserPassword::class)->reset($user, ['password' => 'a-new-Passw0rd!']);
+
+        foreach ($mine as $token) {
+            $this->assertTrue($token->fresh()->revoked);
+            $this->assertTrue(RefreshToken::query()->where('access_token_id', $token->id)->sole()->revoked);
+        }
+        $this->assertFalse($kept->fresh()->revoked);
     }
 }

@@ -39,6 +39,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('queue:prune-failed --hours=720')->dailyAt('07:00')->withoutOverlapping()->onOneServer();
         // The prune deletes usage and activity logs past `snapsbrew.log_retention_days`.
         $schedule->command('logs:prune')->dailyAt('07:30')->withoutOverlapping()->onOneServer();
+        // Deletes the text that old versions stored for each snap, in parts. It reads almost nothing when no old file stays.
+        $schedule->command('snaps:delete-public-text --limit=1000')->everyMinute()->withoutOverlapping(30)->onOneServer()->runInBackground();
     }
 
     /**

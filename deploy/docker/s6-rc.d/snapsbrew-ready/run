@@ -21,6 +21,8 @@ wait_for() {
 
 wait_for "http://127.0.0.1:${port}/up" "Snapsbrew" || exec /command/s6-pause
 
+wait_for "http://127.0.0.1:${SNAPSBREW_RENDER_PROXY_PORT:-3128}/" "The render proxy" || exec /command/s6-pause
+
 if [ "${RENDER_DRIVER:-browsershot}" != "browserless" ] && [ "${SNAPSBREW_CHROMIUM:-true}" = "true" ]; then
     wait_for "http://127.0.0.1:${SNAPSBREW_CHROMIUM_PORT:-9222}/json/version" "Chromium" || exec /command/s6-pause
 fi

@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Contracts\PageScreenshotter;
 use App\Contracts\SnapRenderer;
+use App\Exceptions\RenderProxyMissing;
 use App\Rendering\RenderDocument;
+use App\Rendering\RenderProxy;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
@@ -23,6 +25,9 @@ use Throwable;
  * fetchable from the browserless container's network. S3 media works. For the
  * public disk, set RENDER_ASSET_URL to an app address that browserless can
  * reach, for example `http://web:8080`.
+ *
+ * BROWSERLESS_PROXY names the render proxy, at an address that browserless can
+ * reach. Each request starts its Chrome with the flags of that proxy.
  */
 class BrowserlessRenderer implements PageScreenshotter, SnapRenderer
 {
@@ -49,6 +54,10 @@ class BrowserlessRenderer implements PageScreenshotter, SnapRenderer
 
     public function screenshotUrlBase64(string $url, int $width, int $height, bool $fullPage): string
     {
+        if (! $this->proxy()) {
+            throw new RenderProxyMissing('BROWSERLESS_PROXY');
+        }
+
         $payload = [
             'url' => $url,
             'viewport' => ['width' => $width, 'height' => $height, 'deviceScaleFactor' => 2],
@@ -140,7 +149,25 @@ class BrowserlessRenderer implements PageScreenshotter, SnapRenderer
         return str_replace([$token, urlencode($token), rawurlencode($token)], '[redacted]', $message);
     }
 
-    /** Build the endpoint URL, appending the auth token when configured. */
+    private function proxy(): ?string
+    {
+        return trim((string) config('services.browserless.proxy')) ?: null;
+    }
+
+    /**
+     * Browserless adds its own host to the first bypass list of the flags. The
+     * default host is 0.0.0.0, which is a loopback address for Chrome, so a
+     * page could reach the Browserless container with no proxy. Chrome reads
+     * the last flag of each name, so the bypass list is here a second time.
+     *
+     * @return list<string>
+     */
+    private function chromeArguments(string $proxy): array
+    {
+        return [...RenderProxy::chromeArguments($proxy), RenderProxy::NO_BYPASS];
+    }
+
+    /** Build the endpoint URL with the auth token and the Chrome flags of the render proxy. */
     private function endpoint(string $endpoint): string
     {
         $base = rtrim((string) config('services.browserless.url'), '/');
@@ -149,12 +176,11 @@ class BrowserlessRenderer implements PageScreenshotter, SnapRenderer
             throw new RuntimeException('services.browserless.url is not configured.');
         }
 
-        $url = $base.'/'.$endpoint;
+        $query = array_filter([
+            'token' => (string) config('services.browserless.token'),
+            'launch' => ($proxy = $this->proxy()) ? json_encode(['args' => $this->chromeArguments($proxy)], JSON_UNESCAPED_SLASHES) : null,
+        ]);
 
-        if ($token = config('services.browserless.token')) {
-            $url .= '?token='.urlencode((string) $token);
-        }
-
-        return $url;
+        return $base.'/'.$endpoint.($query ? '?'.http_build_query($query) : '');
     }
 }

@@ -31,12 +31,14 @@ class FormLayerWithoutTypeTest extends TestCase
 
     private Template $template;
 
+    private FakeRenderer $renderer;
+
     protected function setUp(): void
     {
         parent::setUp();
 
         Storage::fake('public');
-        $this->app->instance(SnapRenderer::class, new FakeRenderer);
+        $this->renderer = $this->app->instance(SnapRenderer::class, new FakeRenderer);
 
         $this->user = User::factory()->create(['company_id' => Company::factory()->create()->id]);
         // The factory writes the row directly, as a template that an older
@@ -95,8 +97,8 @@ class FormLayerWithoutTypeTest extends TestCase
         $this->assertSame('My text', $variants['headline']['text']);
         $this->assertArrayHasKey('image_url', $variants['photo']);
         $this->assertSame('#00ff00', $variants['box']['background_color']);
-        $this->assertStringContainsString('My text', $snap->content);
-        $this->assertStringContainsString('#00ff00', $snap->content);
+        $this->assertStringContainsString('My text', $this->renderer->lastDocument());
+        $this->assertStringContainsString('#00ff00', $this->renderer->lastDocument());
     }
 
     public function test_a_collection_form_opens_and_takes_a_submit(): void
@@ -113,7 +115,7 @@ class FormLayerWithoutTypeTest extends TestCase
         $this->get($this->pageUrl($form))->assertOk();
         $this->postJson($this->submitUrl($form), ['layers' => [$this->template->uuid.'__headline' => 'My text']])->assertCreated();
 
-        $this->assertStringContainsString('My text', Snap::query()->sole()->content);
+        $this->assertStringContainsString('My text', $this->renderer->lastDocument());
     }
 
     private function templateForm(): Form

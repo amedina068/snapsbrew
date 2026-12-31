@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Builders\SnapBuilder;
-use App\Models\ApiLog;
 use App\Models\Snap;
 use App\Services\UsageRecorder;
 use App\Support\VariantRules;
@@ -17,9 +16,12 @@ class SignedUrlController extends Controller
 {
     public function store(Request $request)
     {
-        $template = $request->template;
+        // The middleware sets these values. The rest comes from the query only,
+        // because the signature does not cover a body.
+        $template = $request->attributes->get('template');
+        $apiLog = $request->attributes->get('api_log');
 
-        $variants = json_decode(base64_decode($request->variants), true);
+        $variants = json_decode(base64_decode((string) $request->query('variants')), true);
 
         // S5: the HMAC proves the URL was issued by us, not that the variant
         // payload is safe. A legitimately-signed URL can still carry an SSRF
@@ -42,10 +44,8 @@ class SignedUrlController extends Controller
             abort(400, 'Transparency is not supported for the JPEG format.');
         }
 
-        $apiLog = ApiLog::uuid($request->api_log_uuid)->first();
-
         try {
-            $snap = $this->generateSnap($template, $apiLog->user_id, $variants, $request->identifier, $format, $transparent);
+            $snap = $this->generateSnap($template, $apiLog->user_id, $variants, $request->attributes->get('identifier'), $format, $transparent);
         } catch (Throwable $exception) {
             // Record the failure with no render. The `renders` column
             // defaults to 1, so a row that is never settled reads as a render.

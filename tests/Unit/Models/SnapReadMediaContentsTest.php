@@ -48,7 +48,7 @@ class SnapReadMediaContentsTest extends TestCase
         // The media row stays in the DB; remove only its file on disk so
         // getFirstMedia() still resolves but the read fails.
         $media = $snap->getFirstMedia('html_content');
-        Storage::disk('public')->deleteDirectory((string) $media->id);
+        Storage::disk($media->disk)->deleteDirectory((string) $media->id);
 
         $this->assertSame('', $snap->fresh()->content);
     }

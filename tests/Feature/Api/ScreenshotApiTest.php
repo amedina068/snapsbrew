@@ -30,7 +30,7 @@ class ScreenshotApiTest extends TestCase
     {
         $browsershot = Mockery::mock('overload:'.Browsershot::class);
         $fluent = [
-            'url', 'setRemoteInstance', 'setOption', 'setNodeBinary', 'setNpmBinary', 'setNodeModulePath', 'setChromePath', 'noSandbox',
+            'url', 'setRemoteInstance', 'setOption', 'setNodeBinary', 'setNpmBinary', 'setNodeModulePath', 'setChromePath', 'noSandbox', 'addChromiumArguments',
             'windowSize', 'waitUntilNetworkIdle', 'deviceScaleFactor',
             'fullPage', 'preventUnsuccessfulResponse',
             'setScreenshotType', 'transparentBackground',
