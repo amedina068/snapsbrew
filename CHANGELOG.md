@@ -11,6 +11,7 @@ This file lists the changes to the code for each release. The release notes for 
 ### Fixed
 
 - If your session ended, **Save** in the template editor says it and has a link to sign in in a new tab. After you sign in, the same page saves your changes. Before, it said only "Try again", and each new try failed.
+- **Publish** in the template editor saves your edits first, and the question says it. Before, it published the last saved template and did not tell you about the edits. If the save fails, the editor does not publish and says why.
 
 ## [0.2.0] - 2026-12-31
 
