@@ -37,6 +37,7 @@ The CI (`.github/workflows/ci.yml`) runs these jobs:
 | Frontend build | `npm ci` and `npm run build` |
 | JavaScript tests (Vitest) | `npm ci` and `npm run test:unit` |
 | Code style (Pint) | `vendor/bin/pint --test` |
+| Docker image | Builds the image and starts it. To run the same test, build the image with `--build-arg APP_VERSION=1.2.3`, and then run `bash tests/docker/image-test.sh snapsbrew:test 1.2.3`. |
 | Static analysis (Larastan) | `composer analyse` finds no error that is not in `phpstan-baseline.neon` |
 | API files | `composer api-docs` makes no change in `docs/api` |
 | PHP 8.3 and PHP 8.4 | `php artisan migrate:fresh` on an empty database, `vendor/bin/phpunit` and `composer audit --no-dev` |
