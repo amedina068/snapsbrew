@@ -19,6 +19,7 @@ This file lists the changes to the code for each release. The release notes for 
 
 - The scheduler runs `queue:prune-failed --hours=720` every day at 07:00 UTC. This command permanently deletes failed queue jobs older than 30 days. If you want to inspect or retry these jobs, do so before you upgrade.
 - The scheduler runs the new command `logs:prune` every day at 07:30 UTC. This command permanently deletes the usage logs and the activity logs older than 90 days. The usage logs page then shows the last 90 days. The audit log of the instance administrators is kept. To change the number of days, set `SNAPSBREW_LOG_RETENTION_DAYS` before you upgrade. To keep every log, set it to `0`.
+- When a record does not exist, the `404` answer of the API has the message `Not Found`. Before, the message had the class name of the model. The change comes with Laravel 13.50. Do not compare the text of a message. Use the status code.
 
 ### Security
 
