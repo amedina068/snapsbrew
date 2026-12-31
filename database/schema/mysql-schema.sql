@@ -860,3 +860,4 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (83,'2026_11_16_000
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (84,'2026_11_16_000410_add_deactivated_at_to_users_table',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (85,'2026_11_18_000000_add_webhook_secret_to_companies_table',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (86,'2026_11_25_000000_add_company_role_to_users_table',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (87,'2026_12_31_000000_correct_symbols_in_starter_templates',1);
