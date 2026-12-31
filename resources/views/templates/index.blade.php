@@ -59,6 +59,7 @@
   </form>
 
   @if ($templates->count())
+    <h2 class="sr-only">Your templates</h2>
     <div class="mt-8 grid gap-6 sm:grid-cols-2 md:grid-cols-3">
       @foreach ($templates as $template)
         <x-template-card :template="$template" />

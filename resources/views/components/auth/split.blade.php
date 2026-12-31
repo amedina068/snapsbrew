@@ -50,6 +50,6 @@
       <p class="mt-12 font-script text-2xl text-atomic-aqua [text-shadow:0_0_10px_#1fb5b8]">{{ $footer }}</p>
     @endif
 
-    <div class="absolute inset-x-0 bottom-0 h-3 bg-[repeating-linear-gradient(-45deg,#f0573f_0_22px,#f5ecd7_22px_44px)]" aria-hidden="true"></div>
+    <div class="absolute inset-x-0 bottom-0 h-3 bg-[repeating-linear-gradient(-45deg,#ef5138_0_22px,#f5ecd7_22px_44px)]" aria-hidden="true"></div>
   </aside>
 </div>

@@ -23,13 +23,13 @@
     Every response carries headers telling you how much budget is left for the
     current minute:
   </p>
-  <pre class="mt-4 overflow-x-auto rounded-xl border-[3px] border-atomic-ink bg-atomic-ink px-5 py-4 text-sm leading-6 text-atomic-cream"><code>X-RateLimit-Limit: 60
+  <pre tabindex="0" class="mt-4 overflow-x-auto rounded-xl border-[3px] border-atomic-ink bg-atomic-ink px-5 py-4 text-sm leading-6 text-atomic-cream"><code>X-RateLimit-Limit: 60
 X-RateLimit-Remaining: 40</code></pre>
 
   <p class="mt-7 text-atomic-ink">
     Once the limit is reached, the response tells you when to try again:
   </p>
-  <pre class="mt-4 overflow-x-auto rounded-xl border-[3px] border-atomic-ink bg-atomic-ink px-5 py-4 text-sm leading-6 text-atomic-cream"><code>Retry-After: 11            # seconds
+  <pre tabindex="0" class="mt-4 overflow-x-auto rounded-xl border-[3px] border-atomic-ink bg-atomic-ink px-5 py-4 text-sm leading-6 text-atomic-cream"><code>Retry-After: 11            # seconds
 X-RateLimit-Reset: 1669844631   # unix timestamp</code></pre>
 
 </x-documentation-layout>

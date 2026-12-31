@@ -1,7 +1,7 @@
 <template>
   <div class="flex h-full w-64 max-w-sm flex-col border-r border-slate-200 bg-white">
     <header class="flex items-center justify-between px-4 py-3 border-b border-slate-100">
-      <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Layers</h3>
+      <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Layers</h2>
       <span v-if="hasLayers" class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-500">
         {{ layers.length }}
       </span>

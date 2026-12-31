@@ -2,10 +2,18 @@
 
 namespace Database\Seeders;
 
+use App\Models\ApiLog;
 use App\Models\Company;
+use App\Models\Form;
+use App\Models\Screenshot;
+use App\Models\Snap;
+use App\Models\SnapImport;
 use App\Models\Template;
+use App\Models\TemplateCollection;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\URL;
 use RuntimeException;
 
 /**
@@ -36,6 +44,7 @@ class E2eSeeder extends Seeder
             'name' => 'E2E Tester',
             'email' => self::USER_EMAIL,
             'company_id' => $company->id,
+            'is_owner' => true,
         ]);
 
         // A starting template has no user. The "New template" page lists it.
@@ -47,12 +56,65 @@ class E2eSeeder extends Seeder
             'height' => 630,
         ]);
 
-        Template::factory()->create([
+        $template = Template::factory()->create([
             'user_id' => $user->id,
             'company_id' => $company->id,
             'title' => self::OWN_TEMPLATE_TITLE,
             'width' => 1080,
             'height' => 1080,
         ]);
+
+        $this->seedOneOfEachRecord($user, $template);
+    }
+
+    /**
+     * One record for each detail page that accessibility.spec.ts opens. Each
+     * record has a fixed UUID, so the spec knows the addresses.
+     */
+    private function seedOneOfEachRecord(User $user, Template $template): void
+    {
+        $owner = ['user_id' => $user->id, 'company_id' => $user->company_id];
+
+        $this->setUuid($template, 1);
+
+        $collection = TemplateCollection::factory()->create([...$owner, 'name' => 'E2E Collection']);
+        $collection->templates()->attach($template);
+        $this->setUuid($collection, 2);
+
+        $form = Form::factory()->create([
+            ...$owner,
+            'formable_id' => $template->id,
+            'title' => 'E2E Form',
+        ]);
+        $this->setUuid($form, 3);
+        $form->update([
+            'signed_url' => URL::signedRoute('signedEmbeddedForm', ['formUuid' => $form->uuid]),
+            'submit_signed_url' => URL::signedRoute('submitSignedEmbeddedForm', ['formUuid' => $form->uuid]),
+        ]);
+
+        $this->setUuid(Form::factory()->create([
+            ...$owner,
+            'formable_id' => $collection->id,
+            'formable_type' => TemplateCollection::class,
+            'title' => 'E2E Collection Form',
+        ]), 4);
+
+        $this->setUuid(SnapImport::factory()->create([
+            ...$owner,
+            'template_id' => $template->id,
+            'title' => 'E2E Import',
+        ]), 5);
+
+        $this->setUuid(Snap::factory()->create([...$owner, 'template_id' => $template->id]), 6);
+        Snap::factory()->create([...$owner, 'template_id' => $template->id, 'status' => Snap::STATUS_FAILED]);
+
+        $this->setUuid(Screenshot::factory()->create([...$owner, 'url' => 'https://example.com']), 7);
+        $this->setUuid(ApiLog::factory()->create(['user_id' => $user->id, 'url' => 'https://example.com/api/snaps']), 8);
+    }
+
+    /** The HasUuid trait makes a random UUID on create, so set the value after it. */
+    private function setUuid(Model $model, int $number): void
+    {
+        $model->forceFill(['uuid' => sprintf('00000000-0000-4000-8000-%012d', $number)])->save();
     }
 }

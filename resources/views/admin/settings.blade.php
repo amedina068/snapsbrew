@@ -22,7 +22,7 @@
 
     <fieldset>
       <legend class="text-lg font-semibold text-gray-900">Registration</legend>
-      <p class="mt-1 text-sm text-gray-500">
+      <p class="mt-1 text-sm text-gray-600">
         Who can create an account on this instance. When nobody sets a mode here, <code class="rounded bg-gray-100 px-1 py-0.5 text-xs">REGISTRATION_ENABLED</code> gives it ({{ $modes[$defaultMode]['label'] }}).
       </p>
 
@@ -37,7 +37,7 @@
             >
             <span>
               <span class="block text-sm font-medium text-gray-900">{{ $mode['label'] }}</span>
-              <span class="block text-sm text-gray-500">{{ $mode['help'] }}</span>
+              <span class="block text-sm text-gray-600">{{ $mode['help'] }}</span>
             </span>
           </label>
         @endforeach

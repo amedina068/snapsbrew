@@ -1,8 +1,10 @@
 @php
   /** @var array $endpoint */
+  // The heading level of the endpoint. The page of one group has no heading between its <h1> and the endpoints.
+  $level = $headingLevel ?? 3;
   $methodColors = [
       'GET' => 'bg-atomic-aqua text-atomic-ink',
-      'POST' => 'bg-atomic-coral text-atomic-cream',
+      'POST' => 'bg-atomic-coral-dk text-atomic-cream',
       'PATCH' => 'bg-atomic-mustard text-atomic-ink',
       'PUT' => 'bg-atomic-mustard text-atomic-ink',
       'DELETE' => 'bg-atomic-pink text-atomic-ink',
@@ -19,10 +21,10 @@
       <span class="rounded-full border-[3px] border-atomic-ink px-3.5 py-1 font-display text-base tracking-tight {{ $methodClass }}">
         {{ $endpoint['method'] }}
       </span>
-      <code class="font-mono text-base">{{ $endpoint['path'] }}</code>
+      <code class="font-mono text-base max-lg:min-w-0 max-lg:wrap-anywhere">{{ $endpoint['path'] }}</code>
     </div>
 
-    <h3 class="mt-5 font-display text-2xl tracking-tight">{{ $endpoint['summary'] }}</h3>
+    <h{{ $level }} class="mt-5 font-display text-2xl tracking-tight">{{ $endpoint['summary'] }}</h{{ $level }}>
 
     @foreach (preg_split('/\n\n+/', trim($endpoint['description'])) as $para)
       <p class="mt-3 text-atomic-ink">{{ $para }}</p>
@@ -47,8 +49,8 @@
 
     {{-- Parameters --}}
     @if (! empty($endpoint['parameters']))
-      <h4 class="mt-9 font-display text-lg tracking-tight">Parameters</h4>
-      <div class="-mx-1 mt-3 overflow-x-auto">
+      <h{{ $level + 1 }} class="mt-9 font-display text-lg tracking-tight">Parameters</h{{ $level + 1 }}>
+      <div class="-mx-1 mt-3 overflow-x-auto" role="region" aria-label="Parameters of {{ $endpoint['summary'] }}" tabindex="0">
         <table class="w-full min-w-136 text-left text-base">
           <thead>
             <tr class="border-b-[3px] border-atomic-ink">
@@ -76,9 +78,9 @@
 
     {{-- Request body --}}
     @if (! empty($endpoint['body']))
-      <h4 class="mt-9 font-display text-lg tracking-tight">Request body</h4>
+      <h{{ $level + 1 }} class="mt-9 font-display text-lg tracking-tight">Request body</h{{ $level + 1 }}>
       <p class="mt-2 text-atomic-ink">Content-Type: <code class="font-mono text-sm">{{ $endpoint['body']['contentType'] }}</code></p>
-      <div class="-mx-1 mt-3 overflow-x-auto">
+      <div class="-mx-1 mt-3 overflow-x-auto" role="region" aria-label="Request body of {{ $endpoint['summary'] }}" tabindex="0">
         <table class="w-full min-w-xl text-left text-base">
           <thead>
             <tr class="border-b-[3px] border-atomic-ink">
@@ -122,9 +124,9 @@
             @foreach ($endpoint['examples'] as $label => $code)
               <div>
                 @if (! is_int($label))
-                  <p class="text-xs font-bold uppercase tracking-wide text-atomic-ink/60">{{ $label }}</p>
+                  <p class="text-xs font-bold uppercase tracking-wide text-atomic-ink/65">{{ $label }}</p>
                 @endif
-                <pre class="mt-1 overflow-x-auto rounded-xl border-[3px] border-atomic-ink bg-atomic-ink px-4 py-3.5 text-sm leading-6 text-atomic-cream"><code>{{ $code }}</code></pre>
+                <pre tabindex="0" class="mt-1 overflow-x-auto rounded-xl border-[3px] border-atomic-ink bg-atomic-ink px-4 py-3.5 text-sm leading-6 text-atomic-cream"><code>{{ $code }}</code></pre>
               </div>
             @endforeach
           </div>
@@ -144,7 +146,7 @@
                   </span>
                   <span class="text-sm font-medium">{{ $response['description'] }}</span>
                 </div>
-                <pre class="overflow-x-auto bg-atomic-ink px-4 py-3.5 text-sm leading-6 text-atomic-cream"><code>{{ json_encode($response['example'] ?? new stdClass(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</code></pre>
+                <pre tabindex="0" class="overflow-x-auto bg-atomic-ink px-4 py-3.5 text-sm leading-6 text-atomic-cream"><code>{{ json_encode($response['example'] ?? new stdClass(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</code></pre>
               </div>
             @endforeach
           </div>
