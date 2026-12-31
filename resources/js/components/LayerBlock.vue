@@ -139,6 +139,7 @@
   import { ArrowDownIcon, ArrowUpIcon } from '@heroicons/vue/20/solid'
   import { LockClosedIcon, LockOpenIcon, DocumentDuplicateIcon } from '@heroicons/vue/24/outline'
   import { orderBy } from 'lodash'
+  import freeLayerKey from '../libs/freeLayerKey'
   import uniqueId from '../libs/uniqueId'
   import { computed, toRefs, ref, onMounted, watch, nextTick } from 'vue'
   const props = defineProps({
@@ -588,7 +589,7 @@
       ...layerData,
       id: uniqueId('id'),
       title: `${layerData.title} clone`,
-      key: `layer_${layers.value.length + 1}`,
+      key: freeLayerKey(layers.value),
       properties: layerData.properties.map(property => property.name !== 'zIndex' ? property : { name: 'zIndex', value: layers.value.length + 1 })
     }
 

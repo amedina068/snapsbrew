@@ -34,6 +34,8 @@ class E2eSeeder extends Seeder
 
     public const REPEATED_IDS_TEMPLATE_TITLE = 'E2E Repeated Ids Template';
 
+    public const EMPTY_TEMPLATE_TITLE = 'E2E Empty Template';
+
     public function run(): void
     {
         if (! app()->environment(['local', 'testing', 'e2e'])) {
@@ -70,6 +72,12 @@ class E2eSeeder extends Seeder
             'user_id' => $user->id,
             'company_id' => $company->id,
             'title' => self::REPEATED_IDS_TEMPLATE_TITLE,
+        ]);
+
+        Template::factory()->custom(600, 380)->create([
+            'user_id' => $user->id,
+            'company_id' => $company->id,
+            'title' => self::EMPTY_TEMPLATE_TITLE,
         ]);
 
         // A starting template has no user. The "New template" page lists it.

@@ -128,4 +128,17 @@ describe('LayersImporter', () => {
     expect(layers[0].id).toBe('id-hero-1')
     expect(layers[1].id).not.toBe('id-hero-1')
   })
+
+  it('keeps each saved key and gives a free key to a layer with no key', () => {
+    const keys = new LayersImporter([
+      { properties: [] },
+      { key: 'layer_1', properties: [] },
+      { key: 'price', properties: [] },
+      { properties: [] },
+      { key: 'layer_4', properties: [] },
+    ]).import().map(layer => layer.key)
+
+    expect(keys.filter((key, index) => [1, 2, 4].includes(index))).toEqual(['layer_1', 'price', 'layer_4'])
+    expect(new Set(keys).size).toBe(5)
+  })
 })

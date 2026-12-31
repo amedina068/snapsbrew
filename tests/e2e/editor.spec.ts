@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { editorTemplateTitle, expect, repeatedIdsTemplateTitle, signIn, test, waitForVue } from './fixtures'
+import { editorTemplateTitle, emptyTemplateTitle, expect, repeatedIdsTemplateTitle, signIn, test, waitForVue } from './fixtures'
 import { startFakeRenderer, type FakeRenderer } from './support/fake-renderer'
 
 let renderer: FakeRenderer
@@ -189,4 +189,24 @@ test('two saved layers with the same id keep their own text', async ({ page }) =
   await reload(page)
   expect(await layerText(page, 'headline')).toBe('First text')
   expect(await layerText(page, 'subtitle')).toBe('Only the second')
+})
+
+test('a layer that the person adds after a removal does not block the save', async ({ page }) => {
+  const addTextLayer = async () => {
+    await page.getByRole('button', { name: 'Add layer' }).click()
+    await page.getByRole('menuitem', { name: /Text layer/ }).click()
+    return page.getByTitle('Layer name').inputValue()
+  }
+  await openEditor(page, emptyTemplateTitle)
+
+  const first = await addTextLayer()
+  await addTextLayer()
+  await addTextLayer()
+  await layerRow(page, first).getByTitle('Delete layer').click()
+  await page.getByTitle('Confirm delete').click()
+  await addTextLayer()
+  await typeText(page, 'Added last')
+
+  await save(page)
+  expect(renderer.lastHtml()).toContain('Added last')
 })

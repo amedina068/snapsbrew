@@ -31,6 +31,7 @@ import { ChevronDownIcon, DocumentTextIcon, PhotoIcon, Squares2X2Icon, QrCodeIco
 import { BeakerIcon } from '@heroicons/vue/24/outline'
 import { computed } from 'vue'
 import { useStore } from 'vuex'
+import freeLayerKey from '../libs/freeLayerKey'
 import uniqueId from '../libs/uniqueId'
 
 defineOptions({ name: 'AddLayerActions' })
@@ -205,7 +206,7 @@ const handleLayerSelection = (layerType) => {
   const currentLayers = layers.value
   const newLayer = {
     title: `Layer ${currentLayers.length + 1}`,
-    key: `layer_${currentLayers.length + 1}`,
+    key: freeLayerKey(currentLayers),
     visible: true,
     type: layerType,
     id: uniqueId('id'),
