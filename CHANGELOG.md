@@ -20,6 +20,10 @@ This file lists the changes to the code for each release. The release notes for 
 - The scheduler runs `queue:prune-failed --hours=720` every day at 07:00 UTC. This command permanently deletes failed queue jobs older than 30 days. If you want to inspect or retry these jobs, do so before you upgrade.
 - The scheduler runs the new command `logs:prune` every day at 07:30 UTC. This command permanently deletes the usage logs and the activity logs older than 90 days. The usage logs page then shows the last 90 days. The audit log of the instance administrators is kept. To change the number of days, set `SNAPSBREW_LOG_RETENTION_DAYS` before you upgrade. To keep every log, set it to `0`.
 
+### Security
+
+- The Composer packages with published security advisories are updated: `egulias/email-validator`, `league/commonmark`, `nesbot/carbon` and `nette/utils`. `spatie/browsershot` 5.6.0 starts Node with no shell. If you run Snapsbrew from the source, run `composer install` after the update.
+
 ### Fixed
 
 - A company that has active users always keeps an active owner. **Admin > Users** refuses to deactivate the last active owner of such a company. **Account > Users** refuses to make the last active owner a member. A deactivated owner does not count as an owner for these rules.

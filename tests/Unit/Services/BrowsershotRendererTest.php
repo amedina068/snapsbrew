@@ -12,8 +12,9 @@ use Tests\TestCase;
 use Throwable;
 
 /**
- * A fake `node` binary records each call and the NODE_PATH it gets, so the
- * test reads the command that Browsershot really runs. No Chrome starts.
+ * A fake `node` binary records each call, the NODE_PATH it gets and its stdin,
+ * so the test reads the command that Browsershot really runs. Browsershot
+ * sends the options through stdin. No Chrome starts.
  *
  * The test loads the real Browsershot class. Other tests replace that class
  * with an `overload:` mock, which fails when the class is already loaded. So
@@ -29,7 +30,14 @@ class BrowsershotRendererTest extends TestCase
 
         $this->directory = sys_get_temp_dir().'/browsershot-renderer-test-'.uniqid();
         File::ensureDirectoryExists($this->directory);
-        File::put("{$this->directory}/node", "#!/bin/sh\necho \"NODE_PATH=\$NODE_PATH \$@\" >> \"{$this->directory}/calls.log\"\n");
+        File::put("{$this->directory}/node", <<<SH
+            #!/bin/sh
+            echo "NODE_PATH=\$NODE_PATH \$@" >> "{$this->directory}/calls.log"
+            case "\$*" in
+                *browser.cjs*) cat >> "{$this->directory}/calls.log" ;;
+            esac
+
+            SH);
         chmod("{$this->directory}/node", 0755);
 
         config()->set('services.browsershot.node_path', "{$this->directory}/node");
