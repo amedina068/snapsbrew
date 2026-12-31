@@ -2631,6 +2631,55 @@
                             "_postman_previewlanguage": "json"
                         },
                         {
+                            "name": "The request body is not a valid JSON object. Nothing was changed.",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "templates"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": []
+                                },
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "POST",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"title\": \"Launch card\",\n  \"size\": \"open_graph\",\n  \"layers\": []\n}",
+                                    "options": {
+                                        "raw": {
+                                            "headerFamily": "json",
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Bad Request",
+                            "code": 400,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"message\": \"The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.\",\n  \"code\": \"invalid_json\"\n}",
+                            "cookie": [],
+                            "_postman_previewlanguage": "json"
+                        },
+                        {
                             "name": "Missing or invalid token.",
                             "originalRequest": {
                                 "url": {
@@ -3499,6 +3548,67 @@
                                 }
                             ],
                             "body": "{\n  \"data\": {\n    \"uuid\": \"141e8454-8aa1-420a-bd0b-18a85ba949a2\",\n    \"title\": \"Updated title\",\n    \"size\": \"open_graph\",\n    \"width\": 1200,\n    \"height\": 630,\n    \"created_at\": \"2026-05-01T12:00:00Z\"\n  },\n  \"message\": \"Template updated successfully\"\n}",
+                            "cookie": [],
+                            "_postman_previewlanguage": "json"
+                        },
+                        {
+                            "name": "The request body is not a valid JSON object. Nothing was changed.",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "templates",
+                                        ":templateIdentifier"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": [
+                                        {
+                                            "disabled": false,
+                                            "description": {
+                                                "content": "(Required) Template UUID or numeric template ID, scoped to your company. A value of only digits reads the numeric ID. Every other value reads the UUID.",
+                                                "type": "text/plain"
+                                            },
+                                            "type": "any",
+                                            "value": "string",
+                                            "key": "templateIdentifier"
+                                        }
+                                    ]
+                                },
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "PATCH",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"title\": \"Updated title\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "headerFamily": "json",
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Bad Request",
+                            "code": 400,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"message\": \"The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.\",\n  \"code\": \"invalid_json\"\n}",
                             "cookie": [],
                             "_postman_previewlanguage": "json"
                         },
@@ -4983,6 +5093,68 @@
                             "_postman_previewlanguage": "json"
                         },
                         {
+                            "name": "The request body is not a valid JSON object. Nothing was changed.",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "templates",
+                                        ":templateUuid",
+                                        "document"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": [
+                                        {
+                                            "disabled": false,
+                                            "description": {
+                                                "content": "(Required) UUID of the template.",
+                                                "type": "text/plain"
+                                            },
+                                            "type": "any",
+                                            "value": "string",
+                                            "key": "templateUuid"
+                                        }
+                                    ]
+                                },
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "PATCH",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"revision\": 4,\n  \"operations\": [\n    {\n      \"operation\": \"set_layer_property\",\n      \"layer_key\": \"headline\",\n      \"property\": \"fontWeight\",\n      \"value\": 700\n    }\n  ]\n}",
+                                    "options": {
+                                        "raw": {
+                                            "headerFamily": "json",
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Bad Request",
+                            "code": 400,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"message\": \"The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.\",\n  \"code\": \"invalid_json\"\n}",
+                            "cookie": [],
+                            "_postman_previewlanguage": "json"
+                        },
+                        {
                             "name": "Missing or invalid token.",
                             "originalRequest": {
                                 "url": {
@@ -5502,6 +5674,68 @@
                                 }
                             ],
                             "body": "{\n  \"document\": {\n    \"version\": 2,\n    \"layers\": [],\n    \"groups\": []\n  },\n  \"revision\": 5\n}",
+                            "cookie": [],
+                            "_postman_previewlanguage": "json"
+                        },
+                        {
+                            "name": "The request body is not a valid JSON object. Nothing was changed.",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "templates",
+                                        ":templateUuid",
+                                        "document"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": [
+                                        {
+                                            "disabled": false,
+                                            "description": {
+                                                "content": "(Required) UUID of the template.",
+                                                "type": "text/plain"
+                                            },
+                                            "type": "any",
+                                            "value": "string",
+                                            "key": "templateUuid"
+                                        }
+                                    ]
+                                },
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "PUT",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"revision\": 4,\n  \"document\": {\n    \"version\": 2,\n    \"layers\": [],\n    \"groups\": []\n  }\n}",
+                                    "options": {
+                                        "raw": {
+                                            "headerFamily": "json",
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Bad Request",
+                            "code": 400,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"message\": \"The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.\",\n  \"code\": \"invalid_json\"\n}",
                             "cookie": [],
                             "_postman_previewlanguage": "json"
                         },
@@ -7241,6 +7475,55 @@
                             "_postman_previewlanguage": "json"
                         },
                         {
+                            "name": "The request body is not a valid JSON object. Nothing was changed.",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "screenshots"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": []
+                                },
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "POST",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"url\": \"https://example.com\",\n  \"width\": 1330,\n  \"height\": 780\n}",
+                                    "options": {
+                                        "raw": {
+                                            "headerFamily": "json",
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Bad Request",
+                            "code": 400,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"message\": \"The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.\",\n  \"code\": \"invalid_json\"\n}",
+                            "cookie": [],
+                            "_postman_previewlanguage": "json"
+                        },
+                        {
                             "name": "Missing or invalid token.",
                             "originalRequest": {
                                 "url": {
@@ -7932,6 +8215,55 @@
                             "_postman_previewlanguage": "json"
                         },
                         {
+                            "name": "The request body is not a valid JSON object. Nothing was changed.",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "snaps"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": []
+                                },
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "POST",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"template_id\": \"<uuid>\",\n  \"type\": \"image\",\n  \"variants\": [\n    {\n      \"layer\": \"review_title\",\n      \"text\": \"Hello world\"\n    }\n  ]\n}",
+                                    "options": {
+                                        "raw": {
+                                            "headerFamily": "json",
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Bad Request",
+                            "code": 400,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"message\": \"The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.\",\n  \"code\": \"invalid_json\"\n}",
+                            "cookie": [],
+                            "_postman_previewlanguage": "json"
+                        },
+                        {
                             "name": "Missing or invalid token.",
                             "originalRequest": {
                                 "url": {
@@ -8404,6 +8736,56 @@
                                 }
                             ],
                             "body": "{\n  \"uuid\": \"7c1f2a9e-0b44-4a1e-9f2b-5d3c8e1a7b60\",\n  \"title\": \"October launch\",\n  \"status\": \"processing\",\n  \"total_rows\": 3,\n  \"processed_rows\": 0,\n  \"completed\": 0,\n  \"pending\": 3,\n  \"failed\": 0,\n  \"canceled\": 0,\n  \"status_url\": \"https://app.example.com/api/v1/snaps/batches/7c1f2a9e-0b44-4a1e-9f2b-5d3c8e1a7b60\"\n}",
+                            "cookie": [],
+                            "_postman_previewlanguage": "json"
+                        },
+                        {
+                            "name": "The request body is not a valid JSON object. Nothing was changed.",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "snaps",
+                                        "batches"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": []
+                                },
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "POST",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"template_id\": \"<uuid>\",\n  \"title\": \"October launch\",\n  \"items\": [\n    {\n      \"identifier\": \"row-1\",\n      \"variants\": [\n        {\n          \"layer\": \"headline\",\n          \"text\": \"Hello\"\n        }\n      ]\n    },\n    {\n      \"identifier\": \"row-2\",\n      \"variants\": [\n        {\n          \"layer\": \"headline\",\n          \"text\": \"World\"\n        }\n      ]\n    }\n  ]\n}",
+                                    "options": {
+                                        "raw": {
+                                            "headerFamily": "json",
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Bad Request",
+                            "code": 400,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"message\": \"The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.\",\n  \"code\": \"invalid_json\"\n}",
                             "cookie": [],
                             "_postman_previewlanguage": "json"
                         },
@@ -10969,6 +11351,55 @@
                             "_postman_previewlanguage": "json"
                         },
                         {
+                            "name": "The request body is not a valid JSON object. Nothing was changed.",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "tags"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": []
+                                },
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "POST",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"name\": \"Launch\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "headerFamily": "json",
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Bad Request",
+                            "code": 400,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"message\": \"The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.\",\n  \"code\": \"invalid_json\"\n}",
+                            "cookie": [],
+                            "_postman_previewlanguage": "json"
+                        },
+                        {
                             "name": "Missing or invalid token.",
                             "originalRequest": {
                                 "url": {
@@ -11312,6 +11743,68 @@
                                 }
                             ],
                             "body": "{\n  \"message\": \"Tags updated successfully.\",\n  \"tags\": [\n    {\n      \"id\": 1,\n      \"name\": \"Launch\",\n      \"slug\": \"launch\"\n    }\n  ]\n}",
+                            "cookie": [],
+                            "_postman_previewlanguage": "json"
+                        },
+                        {
+                            "name": "The request body is not a valid JSON object. Nothing was changed.",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "api",
+                                        "v1",
+                                        "templates",
+                                        ":templateUuid",
+                                        "tags"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": [
+                                        {
+                                            "disabled": false,
+                                            "description": {
+                                                "content": "(Required) UUID of the template.",
+                                                "type": "text/plain"
+                                            },
+                                            "type": "any",
+                                            "value": "string",
+                                            "key": "templateUuid"
+                                        }
+                                    ]
+                                },
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "POST",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"tag_ids\": [\n    1,\n    2\n  ]\n}",
+                                    "options": {
+                                        "raw": {
+                                            "headerFamily": "json",
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Bad Request",
+                            "code": 400,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"message\": \"The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.\",\n  \"code\": \"invalid_json\"\n}",
                             "cookie": [],
                             "_postman_previewlanguage": "json"
                         },
