@@ -75,6 +75,7 @@ export default class LayersImporter {
       }
       return property
     })
+    this.renameShadow(properties)
     const type = layer.type ?? this.inferType(properties)
 
     // The editor paints a layer's background from `backgroundType`. External
@@ -105,6 +106,21 @@ export default class LayersImporter {
       // Nullable group membership (F7). Absent ⇒ ungrouped (back-compat).
       groupId: layer.groupId ?? null,
       properties: [...properties, ...requiredProperties],
+    }
+  }
+
+  // An older editor saved the shadow as "shadow-sm" and its blur as "blur-sm".
+  // The renderer reads "shadow" and "blur" (LayerBuilder.php).
+  renameShadow(properties) {
+    const index = properties.findIndex(property => property.name === 'shadow-sm')
+    if (index < 0) {
+      return
+    }
+
+    const [{ value }] = properties.splice(index, 1)
+    if (value && !properties.some(property => property.name === 'shadow')) {
+      const { 'blur-sm': blur = value.blur, ...shadow } = value
+      properties.push({ name: 'shadow', value: { ...shadow, blur } })
     }
   }
 

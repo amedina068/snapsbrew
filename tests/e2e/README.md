@@ -28,6 +28,7 @@ Each run starts from the same state. Playwright never reuses a running server.
 | `E2E_PORT` | `8787` | The port of the server. Set it when the port is in use. |
 | `E2E_SETUP_PORT` | `E2E_PORT` + 1 | The port of the second server. |
 | `E2E_DB_DATABASE` | `<temp dir>/snapsbrew-e2e-<hash>.sqlite` | The SQLite file. On a btrfs disk, a file in the checkout makes `migrate:fresh` take minutes, because each migration syncs the file to disk. |
+| `E2E_RENDERER_PORT` | `E2E_PORT` + 10 | The port of the renderer. |
 | `E2E_BROWSER_CHANNEL` | empty | Set `chrome` to use the installed Google Chrome when the Playwright Chromium does not run on your OS. |
 
 `.env.e2e` is in `.gitignore`. Do not commit it, because it holds the generated `APP_KEY`.
@@ -36,13 +37,17 @@ Each run starts from the same state. Playwright never reuses a running server.
 
 - Mail goes to the `array` mailer, the queue is `sync`, and broadcasting is off.
 - The MCP routes are off (`MCP_ENABLED=false`).
-- The renderer points to `http://127.0.0.1:9`, so a render fails at once. No browserless service and no local Chrome renders run.
+- The renderer points to a port that nothing uses, so a render fails at once. No browserless service and no local Chrome renders run. A save in the editor renders a preview, so `editor.spec.ts` starts a fake renderer on this port (`support/fake-renderer.ts`).
 - Each page aborts every request to a host other than the app, for example Google Fonts (`tests/e2e/fixtures.ts`).
+
+## The template editor
+
+`editor.spec.ts` types in the inspector as a person does and makes sure that no edit is lost. To run only this spec, use `npm run test:editor`. The seeder adds a template with two text layers for it.
 
 ## Flows that the suite does not cover
 
 - Generate a snap, and "Finish" in the onboarding wizard. Both render an image through the browserless service. The sign-up spec stops at the second onboarding step for this reason.
-- The template editor. `npm run test:editor` covers it (`tests/browser`).
+- The save of a template that has a v2 editor document. `npm run test:editor-v2-save` covers it (`tests/browser`).
 
 ## Accessibility
 
