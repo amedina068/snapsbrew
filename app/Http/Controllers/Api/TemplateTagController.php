@@ -18,14 +18,16 @@ class TemplateTagController extends Controller
             ->firstOrFail();
 
         $validated = $request->validate([
-            'tag_ids' => ['array'],
+            // The list replaces the tags, so an absent field must not read as
+            // an empty list. A caller sends `[]` to remove all the tags.
+            'tag_ids' => ['present', 'array'],
             'tag_ids.*' => [
                 'integer',
                 Rule::exists('tags', 'id')->where('company_id', Auth::user()->company_id),
             ],
         ]);
 
-        $uniqueTagIds = collect($validated['tag_ids'] ?? [])
+        $uniqueTagIds = collect($validated['tag_ids'])
             ->filter()
             ->unique()
             ->values()

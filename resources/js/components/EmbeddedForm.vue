@@ -15,7 +15,7 @@
             </div>
         </div>
         <div>
-            <h2 class="text-2xl font-semibold text-gray-900">{{ form.title }}</h2>
+            <h1 class="text-2xl font-semibold text-gray-900">{{ form.title }}</h1>
         </div>
         <form @submit.prevent="submitForm">
             <div class="mt-8 space-y-5 flex flex-col">

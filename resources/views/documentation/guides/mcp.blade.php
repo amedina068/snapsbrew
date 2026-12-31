@@ -24,7 +24,7 @@
 
   {{-- Connect --}}
   <h2 class="mt-10 font-display text-2xl tracking-tight">Connect</h2>
-  <div class="mt-4 -mx-1 overflow-x-auto">
+  <div class="mt-4 -mx-1 overflow-x-auto" role="region" aria-label="Connection" tabindex="0">
     <table class="w-full min-w-136 text-left text-base">
       <tbody>
         <tr class="border-b-2 border-dashed border-atomic-ink/30">
@@ -66,7 +66,7 @@
     Every other client takes a name, a URL, and a header. Here is the shape of a
     typical config:
   </p>
-  <pre class="mt-4 overflow-x-auto rounded-xl border-[3px] border-atomic-ink bg-atomic-ink px-5 py-4 text-sm leading-6 text-atomic-cream"><code>{
+  <pre tabindex="0" class="mt-4 overflow-x-auto rounded-xl border-[3px] border-atomic-ink bg-atomic-ink px-5 py-4 text-sm leading-6 text-atomic-cream"><code>{
   "mcpServers": {
     "snapsbrew": {
       "url": "{{ rtrim(config('app.url'), '/') }}/mcp",
@@ -96,7 +96,7 @@
 
   {{-- Tools --}}
   <h2 class="mt-10 font-display text-2xl tracking-tight">Tools</h2>
-  <div class="mt-4 -mx-1 overflow-x-auto">
+  <div class="mt-4 -mx-1 overflow-x-auto" role="region" aria-label="Tools" tabindex="0">
     <table class="w-full min-w-160 text-left text-base">
       <thead>
         <tr class="border-b-[3px] border-atomic-ink">
@@ -184,7 +184,7 @@
     an array of objects, each one targeting a layer by its key with a single
     change.
   </p>
-  <pre class="mt-4 overflow-x-auto rounded-xl border-[3px] border-atomic-ink bg-atomic-ink px-5 py-4 text-sm leading-6 text-atomic-cream"><code>[
+  <pre tabindex="0" class="mt-4 overflow-x-auto rounded-xl border-[3px] border-atomic-ink bg-atomic-ink px-5 py-4 text-sm leading-6 text-atomic-cream"><code>[
   { "layer": "headline", "text": "Summer sale" },
   { "layer": "logo", "image_url": "https://example.com/logo.png" },
   { "layer": "backdrop", "background_color": "#ff5a36" },
@@ -204,7 +204,7 @@
     An agent reads an error to decide what to call next, so every tool that
     fails answers with the same JSON object instead of a sentence.
   </p>
-  <pre class="mt-4 overflow-x-auto rounded-xl border-[3px] border-atomic-ink bg-atomic-ink px-5 py-4 text-sm leading-6 text-atomic-cream"><code>{
+  <pre tabindex="0" class="mt-4 overflow-x-auto rounded-xl border-[3px] border-atomic-ink bg-atomic-ink px-5 py-4 text-sm leading-6 text-atomic-cream"><code>{
   "error": {
     "code": "template_not_found",
     "message": "No template with id `a1b2` exists in your account.",

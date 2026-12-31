@@ -949,6 +949,15 @@ paths:
                   height: 630
                   created_at: '2026-05-01T12:00:00Z'
                 message: 'Template created successfully'
+        400:
+          description: 'The request body is not a valid JSON object. Nothing was changed.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidJson'
+              example:
+                message: 'The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.'
+                code: invalid_json
         401:
           description: 'Missing or invalid token.'
           content:
@@ -1168,7 +1177,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                message: 'No query results for model [App\Models\Template].'
+                message: 'Not Found'
         429:
           description: 'Rate limit exceeded. Wait the number of seconds in `Retry-After`, then send the request again.'
           headers:
@@ -1291,6 +1300,15 @@ paths:
                   height: 630
                   created_at: '2026-05-01T12:00:00Z'
                 message: 'Template updated successfully'
+        400:
+          description: 'The request body is not a valid JSON object. Nothing was changed.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidJson'
+              example:
+                message: 'The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.'
+                code: invalid_json
         401:
           description: 'Missing or invalid token.'
           content:
@@ -1314,7 +1332,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                message: 'No query results for model [App\Models\Template].'
+                message: 'Not Found'
         409:
           description: 'The template uses the v2 editor document. This route cannot edit it. Use PATCH or PUT /v1/templates/{templateUuid}/document. Nothing was saved.'
           content:
@@ -1421,7 +1439,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                message: 'No query results for model [App\Models\Template].'
+                message: 'Not Found'
         429:
           description: 'Rate limit exceeded. Wait the number of seconds in `Retry-After`, then send the request again.'
           headers:
@@ -1505,7 +1523,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                message: 'No query results for model [App\Models\Template].'
+                message: 'Not Found'
         429:
           description: 'Rate limit exceeded. Wait the number of seconds in `Retry-After`, then send the request again.'
           headers:
@@ -1594,7 +1612,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                message: 'No query results for model [App\Models\Template].'
+                message: 'Not Found'
         429:
           description: 'Rate limit exceeded. Wait the number of seconds in `Retry-After`, then send the request again.'
           headers:
@@ -1708,6 +1726,15 @@ paths:
                           value: 700
                   groups: []
                 revision: 5
+        400:
+          description: 'The request body is not a valid JSON object. Nothing was changed.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidJson'
+              example:
+                message: 'The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.'
+                code: invalid_json
         401:
           description: 'Missing or invalid token.'
           content:
@@ -1731,7 +1758,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                message: 'No query results for model [App\Models\Template].'
+                message: 'Not Found'
         409:
           description: 'The stored revision moved. Nothing was saved.'
           content:
@@ -1840,6 +1867,15 @@ paths:
                   layers: []
                   groups: []
                 revision: 5
+        400:
+          description: 'The request body is not a valid JSON object. Nothing was changed.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidJson'
+              example:
+                message: 'The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.'
+                code: invalid_json
         401:
           description: 'Missing or invalid token.'
           content:
@@ -1863,7 +1899,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                message: 'No query results for model [App\Models\Template].'
+                message: 'Not Found'
         409:
           description: 'The stored revision moved. Nothing was saved.'
           content:
@@ -1971,7 +2007,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                message: 'No query results for model [App\Models\Template].'
+                message: 'Not Found'
         429:
           description: 'Rate limit exceeded. Wait the number of seconds in `Retry-After`, then send the request again.'
           headers:
@@ -2350,6 +2386,15 @@ paths:
                   width: 1330
                   height: 780
                   created_at: '2026-05-01T12:00:00Z'
+        400:
+          description: 'The request body is not a valid JSON object. Nothing was changed.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidJson'
+              example:
+                message: 'The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.'
+                code: invalid_json
         401:
           description: 'Missing or invalid token.'
           content:
@@ -2465,7 +2510,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                message: 'No query results for model [App\Models\Screenshot].'
+                message: 'Not Found'
         429:
           description: 'Rate limit exceeded. Wait the number of seconds in `Retry-After`, then send the request again.'
           headers:
@@ -2621,6 +2666,15 @@ paths:
                 template_id: 141e8454-8aa1-420a-bd0b-18a85ba949a2
                 template_title: 'Launch card'
                 created_at: '2026-05-01T12:00:00Z'
+        400:
+          description: 'The request body is not a valid JSON object. Nothing was changed.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidJson'
+              example:
+                message: 'The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.'
+                code: invalid_json
         401:
           description: 'Missing or invalid token.'
           content:
@@ -2767,7 +2821,7 @@ paths:
                         items:
                           $ref: '#/components/schemas/Variant'
                         description: 'Per-layer content overrides for this item.'
-                  description: 'One object per snap. Over 100 entries returns 422 and creates nothing. Rules: required, array, min:1, max:100.'
+                  description: 'One object per snap. An empty object `{}` is one snap with the content of the template. Over 100 entries returns 422 and creates nothing. Rules: required, array, min:1, max:100.'
                 title:
                   type: string
                   description: 'A name for the batch, shown in the account. Defaults to "API batch". Rules: sometimes, string, max:255.'
@@ -2823,6 +2877,15 @@ paths:
                 failed: 0
                 canceled: 0
                 status_url: 'https://app.example.com/api/v1/snaps/batches/7c1f2a9e-0b44-4a1e-9f2b-5d3c8e1a7b60'
+        400:
+          description: 'The request body is not a valid JSON object. Nothing was changed.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidJson'
+              example:
+                message: 'The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.'
+                code: invalid_json
         401:
           description: 'Missing or invalid token.'
           content:
@@ -3196,7 +3259,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                message: 'No query results for model [App\Models\Template].'
+                message: 'Not Found'
         422:
           description: 'Validation failed, for example an image_url that is not public.'
           content:
@@ -3299,7 +3362,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                message: 'No query results for model [App\Models\Template].'
+                message: 'Not Found'
         422:
           description: 'Validation failed.'
           content:
@@ -3555,6 +3618,15 @@ paths:
                   id: 1
                   name: Launch
                   slug: launch
+        400:
+          description: 'The request body is not a valid JSON object. Nothing was changed.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidJson'
+              example:
+                message: 'The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.'
+                code: invalid_json
         401:
           description: 'Missing or invalid token.'
           content:
@@ -3628,7 +3700,7 @@ paths:
           schema:
             type: string
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
@@ -3638,7 +3710,9 @@ paths:
                   type: array
                   items:
                     type: integer
-                  description: 'Tag IDs to attach. Replaces the existing set. Rules: array.'
+                  description: 'Tag IDs to attach. Replaces the existing set. Send `[]` to remove all the tags. If the field is absent, the answer is 422 and the tags do not change. Rules: present, array.'
+              required:
+                - tag_ids
             example:
               tag_ids:
                 - 1
@@ -3655,6 +3729,15 @@ paths:
                     id: 1
                     name: Launch
                     slug: launch
+        400:
+          description: 'The request body is not a valid JSON object. Nothing was changed.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidJson'
+              example:
+                message: 'The request body is not a valid JSON object. Nothing was changed. Correct the JSON, then send the request again.'
+                code: invalid_json
         401:
           description: 'Missing or invalid token.'
           content:
@@ -3678,7 +3761,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                message: 'No query results for model [App\Models\Template].'
+                message: 'Not Found'
         422:
           description: 'A tag ID is invalid or not yours.'
           content:
@@ -3785,7 +3868,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                message: 'No query results for model [App\Models\Form].'
+                message: 'Not Found'
         422:
           description: 'Collection form has no templates configured, or a layer value fails validation.'
           content:
@@ -4207,7 +4290,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RenderWarning'
-          description: 'Problems of the render that did not stop it, for example a font that the server could not load. An empty list when there are none.'
+          description: 'Problems that did not stop the render: a font that the server could not load, or a variant with the name of a layer that the template does not have. An empty list when there are none. Read it before you publish the image.'
         variants:
           type: array
           nullable: true
@@ -4251,16 +4334,19 @@ components:
           type: string
           enum:
             - font_unavailable
-          description: '`font_unavailable`: the server could not load the font, so the image can show a fallback font.'
+            - layer_not_found
+          description: '`font_unavailable`: the server could not load the font, so the image can show a fallback font. `layer_not_found`: a variant names a layer that the template does not have, so the variant changed nothing and the image can show the example content.'
         family:
           type: string
-          description: 'The font family of the warning.'
+          description: 'The font family. Only with `font_unavailable`.'
+        layer:
+          type: string
+          description: 'The layer name that the request sent. Only with `layer_not_found`.'
         message:
           type: string
           description: 'A sentence that a person can read.'
       required:
         - code
-        - family
         - message
       additionalProperties: false
     Batch:
@@ -4348,12 +4434,18 @@ components:
           type: string
           nullable: true
           description: 'A fixed code, when the item failed: `render_failed`. Null otherwise.'
+        warnings:
+          type: array
+          items:
+            $ref: '#/components/schemas/RenderWarning'
+          description: 'The same list as in the snap object. Read it before you publish the image.'
       required:
         - id
         - identifier
         - status
         - media_url
         - last_error
+        - warnings
       additionalProperties: false
     Media:
       type: object
@@ -4506,6 +4598,22 @@ components:
           description: 'What went wrong.'
       required:
         - message
+    InvalidJson:
+      type: object
+      description: 'A 400 error. The request body is not a valid JSON object. The server read no field and changed nothing.'
+      properties:
+        message:
+          type: string
+          description: 'What went wrong and what to do.'
+        code:
+          type: string
+          enum:
+            - invalid_json
+          description: 'Always `invalid_json`.'
+      required:
+        - message
+        - code
+      additionalProperties: false
     InternalError:
       type: object
       description: 'A 500 error. The server could not complete the request. The body holds no detail of the cause. Quote the `X-Request-Uuid` header in a support ticket.'

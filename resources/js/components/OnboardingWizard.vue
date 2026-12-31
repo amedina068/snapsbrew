@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-atomic-ink px-5 py-10 sm:py-16">
+  <main class="min-h-screen bg-atomic-ink px-5 py-10 sm:py-16">
     <div class="mx-auto w-full max-w-2xl">
 
       <!-- Brand + step rail -->
@@ -16,7 +16,7 @@
         </div>
       </div>
 
-      <div class="rounded-2xl border-[3px] border-atomic-ink bg-atomic-cream p-7 shadow-[8px_8px_0_0_#f0573f] sm:p-10">
+      <div class="rounded-2xl border-[3px] border-atomic-ink bg-atomic-cream p-7 shadow-[8px_8px_0_0_#ef5138] sm:p-10">
 
         <!-- Step 1 — profile -->
         <section v-if="step === 1">
@@ -72,11 +72,11 @@
               @click="toggleCategory(cat.slug)"
               class="rounded-2xl border-[3px] border-atomic-ink p-4 text-left transition hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[3px_3px_0_0_#211d1a]"
               :class="form.categories.includes(cat.slug)
-                ? 'bg-atomic-aqua text-atomic-cream shadow-atomic'
+                ? 'bg-atomic-aqua text-atomic-ink shadow-atomic'
                 : 'bg-white text-atomic-ink shadow-atomic'"
             >
               <span class="font-display text-lg tracking-tight">{{ cat.label }}</span>
-              <span class="mt-1 block font-sans text-sm" :class="form.categories.includes(cat.slug) ? 'text-atomic-cream/85' : 'text-atomic-ink/65'">
+              <span class="mt-1 block font-sans text-sm" :class="form.categories.includes(cat.slug) ? 'text-atomic-ink/85' : 'text-atomic-ink/65'">
                 {{ cat.blurb }}
               </span>
             </button>
@@ -150,7 +150,7 @@
             type="button"
             :disabled="submitting"
             @click="complete"
-            class="inline-flex items-center gap-2 rounded-full border-[3px] border-atomic-ink bg-atomic-coral px-7 py-3 font-sans font-bold text-atomic-cream shadow-atomic transition hover:translate-x-[3px] hover:translate-y-[3px] hover:bg-atomic-coral-dk hover:shadow-[3px_3px_0_0_#211d1a] focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-atomic-ink disabled:opacity-60"
+            class="inline-flex items-center gap-2 rounded-full border-[3px] border-atomic-ink bg-atomic-coral-dk px-7 py-3 font-sans font-bold text-atomic-cream shadow-atomic transition hover:translate-x-[3px] hover:translate-y-[3px] hover:bg-atomic-coral-deep hover:shadow-[3px_3px_0_0_#211d1a] focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-atomic-ink disabled:opacity-60"
           >
             Go to the dashboard
           </button>
@@ -181,7 +181,7 @@
               type="button"
               :disabled="submitting"
               @click="advance"
-              class="inline-flex items-center gap-2 rounded-full border-[3px] border-atomic-ink bg-atomic-coral px-7 py-3 font-sans font-bold text-atomic-cream shadow-atomic transition hover:translate-x-[3px] hover:translate-y-[3px] hover:bg-atomic-coral-dk hover:shadow-[3px_3px_0_0_#211d1a] focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-atomic-ink disabled:opacity-60"
+              class="inline-flex items-center gap-2 rounded-full border-[3px] border-atomic-ink bg-atomic-coral-dk px-7 py-3 font-sans font-bold text-atomic-cream shadow-atomic transition hover:translate-x-[3px] hover:translate-y-[3px] hover:bg-atomic-coral-deep hover:shadow-[3px_3px_0_0_#211d1a] focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-atomic-ink disabled:opacity-60"
             >
               {{ submitting ? 'Just a sec…' : (step === stepCount ? 'Finish' : 'Continue') }}
             </button>
@@ -190,7 +190,7 @@
 
       </div>
     </div>
-  </div>
+  </main>
 </template>
 
 <script>

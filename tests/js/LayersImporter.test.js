@@ -84,4 +84,61 @@ describe('LayersImporter', () => {
     expect(new LayersImporter(null).import()).toEqual([])
     expect(new LayersImporter({ key: 'x' }).import()).toEqual([])
   })
+
+  it('gives a shadow that an older editor saved the names that the renderer reads', () => {
+    const [layer] = new LayersImporter([
+      { key: 'box', properties: [{ name: 'shadow-sm', value: { x: 0, y: 4, blur: 6, 'blur-sm': '20', spread: 1, color: '#000000' } }] },
+    ]).import()
+
+    expect(countOf(layer, 'shadow-sm')).toBe(0)
+    expect(valueOf(layer, 'shadow')).toEqual({ x: 0, y: 4, blur: '20', spread: 1, color: '#000000' })
+  })
+
+  it('keeps the shadow that renders when a layer has both names', () => {
+    const shadow = { x: 1, y: 1, blur: 1, spread: 1, color: '#ff0000' }
+    const [layer] = new LayersImporter([
+      { key: 'box', properties: [{ name: 'shadow', value: shadow }, { name: 'shadow-sm', value: { ...shadow, x: 9 } }] },
+    ]).import()
+
+    expect(countOf(layer, 'shadow-sm')).toBe(0)
+    expect(valueOf(layer, 'shadow')).toEqual(shadow)
+  })
+
+  it('gives a new id to each layer that repeats an id, and changes nothing else', () => {
+    const text = (id, value) => ({ id, key: value, properties: [{ name: 'textContent', value }] })
+    const saved = [text('id-7', 'one'), text('id-8', 'two'), text('id-7', 'three'), text('id-7', 'four'), text(7, 'five'), text('7', 'six')]
+    const unique = saved.map((layer, index) => ({ ...layer, id: `unique-${index}` }))
+
+    const layers = new LayersImporter(saved).import()
+    const ids = layers.map(layer => layer.id)
+    const withoutId = ({ id, ...layer }) => layer
+
+    expect(new Set(ids.map(String)).size).toBe(6)
+    // The first layer with an id keeps it.
+    expect([ids[0], ids[1], ids[4]]).toEqual(['id-7', 'id-8', 7])
+    expect(layers.map(withoutId)).toEqual(new LayersImporter(unique).import().map(withoutId))
+  })
+
+  it('does not give a layer with no id the id of a saved layer', () => {
+    const layers = new LayersImporter([
+      { id: 'id-hero-1', key: 'box', properties: [] },
+      { key: 'hero', properties: [] },
+    ]).import()
+
+    expect(layers[0].id).toBe('id-hero-1')
+    expect(layers[1].id).not.toBe('id-hero-1')
+  })
+
+  it('keeps each saved key and gives a free key to a layer with no key', () => {
+    const keys = new LayersImporter([
+      { properties: [] },
+      { key: 'layer_1', properties: [] },
+      { key: 'price', properties: [] },
+      { properties: [] },
+      { key: 'layer_4', properties: [] },
+    ]).import().map(layer => layer.key)
+
+    expect(keys.filter((key, index) => [1, 2, 4].includes(index))).toEqual(['layer_1', 'price', 'layer_4'])
+    expect(new Set(keys).size).toBe(5)
+  })
 })

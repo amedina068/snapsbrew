@@ -15,8 +15,8 @@ use App\Services\IdempotencyClaimer;
 use App\Services\SnapBatchService;
 use App\Services\SnapImportFinalizer;
 use App\Services\UsageRecorder;
+use App\Support\BatchItems;
 use App\Support\IdempotencyRules;
-use App\Support\VariantRules;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -53,9 +53,7 @@ class SnapBatchController extends Controller
                 'type' => ['sometimes', Rule::in(Snap::TYPES)],
                 'format' => ['sometimes', Rule::in(Snap::FORMATS)],
                 'transparent' => ['sometimes', 'boolean'],
-                'items' => ['required', 'array', 'min:1', 'max:'.SnapBatchService::MAX_ITEMS],
-                'items.*.identifier' => ['sometimes', 'nullable', 'string', 'max:191'],
-            ] + IdempotencyRules::rules() + VariantRules::rules('items.*.variants'), IdempotencyRules::messages() + [
+            ] + IdempotencyRules::rules() + BatchItems::rules(SnapBatchService::MAX_ITEMS), IdempotencyRules::messages() + [
                 'items.max' => 'A batch accepts at most '.SnapBatchService::MAX_ITEMS.' items. Split the request into smaller batches.',
                 'items.required' => 'Send at least one item. Each item describes one snap.',
             ]);
@@ -68,7 +66,7 @@ class SnapBatchController extends Controller
                 ]);
             }
 
-            $items = $validated['items'];
+            $items = BatchItems::from($request->input('items'), $validated);
 
             $template = Template::query()
                 ->uuid($validated['template_id'])
@@ -206,10 +204,11 @@ class SnapBatchController extends Controller
             return $snapshot;
         }
 
-        // `media` is eager loaded because `imageUrl` reads the media collection.
+        // `media` is eager loaded because `imageUrl` reads the media collection,
+        // and the source version because `warnings` reads its layers.
         // Without it a 100-item batch runs 100 extra queries.
         $snapshot['items'] = $import->snaps()
-            ->with('media')
+            ->with(['media', 'sourceTemplateVersion'])
             ->orderBy('id')
             ->get()
             ->map(fn (Snap $snap) => [
@@ -218,6 +217,7 @@ class SnapBatchController extends Controller
                 'status' => $snap->status,
                 'media_url' => $snap->status === Snap::STATUS_COMPLETED ? $snap->imageUrl : null,
                 'last_error' => $snap->last_error,
+                'warnings' => $snap->warnings,
             ])->all();
 
         return $snapshot;

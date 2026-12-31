@@ -9,6 +9,9 @@ export const seededUser = {
 
 export const starterTemplateTitle = 'E2E Starter'
 export const ownTemplateTitle = 'E2E Seeded Template'
+export const editorTemplateTitle = 'E2E Editor Template'
+export const repeatedIdsTemplateTitle = 'E2E Repeated Ids Template'
+export const emptyTemplateTitle = 'E2E Empty Template'
 
 // Each page blocks every request to a host other than the app, for example
 // Google Fonts. The suite then needs no network and calls no outside service.

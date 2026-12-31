@@ -61,25 +61,4 @@ trait InteractsWithSnaps
     {
         return (new TemplateLayerParser(json_decode($template->layers, true) ?: []))->parse();
     }
-
-    /**
-     * Variant layer keys that don't match any layer on the template. SnapBuilder
-     * silently drops these, so surfacing them lets the agent catch typos instead
-     * of shipping a render that ignored its intent.
-     *
-     * @param  array<int, array<string, mixed>>  $variants
-     * @return array<int, string>
-     */
-    protected function ignoredVariantLayers(Template $template, array $variants): array
-    {
-        $layerKeys = collect(json_decode($template->layers, true) ?: [])->pluck('key');
-
-        return collect($variants)
-            ->pluck('layer')
-            ->filter()
-            ->unique()
-            ->reject(fn ($key) => $layerKeys->contains($key))
-            ->values()
-            ->all();
-    }
 }

@@ -4,13 +4,14 @@
     "scripts": {
         "dev": "vite",
         "build": "vite build",
-        "test:editor": "node tests/browser/editor-smoke.js",
+        "test:editor": "playwright test editor.spec.ts",
         "test:editor-v2-save": "node tests/browser/editor-v2-save.js",
         "test:pwa": "node tests/browser/pwa-smoke.js",
         "test:e2e": "playwright test",
         "test:unit": "vitest run"
     },
     "devDependencies": {
+        "@axe-core/playwright": "^4.14.1",
         "@playwright/test": "^1.65.1",
         "@tailwindcss/aspect-ratio": "^0.4.2",
         "@tailwindcss/forms": "^0.5.11",

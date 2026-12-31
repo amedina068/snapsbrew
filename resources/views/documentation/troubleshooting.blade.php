@@ -20,5 +20,5 @@
     we can troubleshoot fast.
   </p>
 
-  <pre class="mt-4 overflow-x-auto rounded-xl border-[3px] border-atomic-ink bg-atomic-ink px-5 py-4 text-sm leading-6 text-atomic-cream"><code>X-Request-Uuid: 9f1c2d3e-4a5b-6c7d-8e9f-0a1b2c3d4e5f</code></pre>
+  <pre tabindex="0" class="mt-4 overflow-x-auto rounded-xl border-[3px] border-atomic-ink bg-atomic-ink px-5 py-4 text-sm leading-6 text-atomic-cream"><code>X-Request-Uuid: 9f1c2d3e-4a5b-6c7d-8e9f-0a1b2c3d4e5f</code></pre>
 </x-documentation-layout>

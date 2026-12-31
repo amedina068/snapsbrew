@@ -1,4 +1,6 @@
 <x-auth-layout>
+  <x-slot name="title">Connect an application</x-slot>
+
   <div class="flex min-h-screen items-center justify-center bg-atomic-cream px-4 py-12 sm:px-6">
     <div class="w-full max-w-xl">
 
@@ -67,7 +69,7 @@
               <input type="hidden" name="auth_token" value="{{ $authToken }}">
               <button
                 type="submit"
-                class="flex w-full items-center justify-center gap-2 rounded-full border-[3px] border-atomic-ink bg-atomic-coral px-7 py-3.5 font-sans text-lg font-bold text-atomic-cream shadow-atomic transition hover:translate-x-[3px] hover:translate-y-[3px] hover:bg-atomic-coral-dk hover:shadow-[3px_3px_0_0_#211d1a] focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-atomic-ink"
+                class="flex w-full items-center justify-center gap-2 rounded-full border-[3px] border-atomic-ink bg-atomic-coral-dk px-7 py-3.5 font-sans text-lg font-bold text-atomic-cream shadow-atomic transition hover:translate-x-[3px] hover:translate-y-[3px] hover:bg-atomic-coral-deep hover:shadow-[3px_3px_0_0_#211d1a] focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-atomic-ink"
               >
                 Connect <span aria-hidden="true">&rarr;</span>
               </button>

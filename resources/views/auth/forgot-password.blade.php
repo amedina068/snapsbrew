@@ -1,36 +1,44 @@
-<x-guest-layout>
-    <x-auth-card>
-        <x-slot name="logo">
-            <a href="/">
-                <x-application-logo class="w-20 h-20 fill-current text-gray-500" />
-            </a>
-        </x-slot>
+@php
+  $inputClass = 'mt-2 block w-full rounded-lg border-[3px] border-atomic-ink bg-atomic-cream px-4 py-3 font-sans text-atomic-ink placeholder-atomic-ink/40 focus:outline-hidden focus:ring-0 focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-atomic-coral';
+  $labelClass = 'block font-display text-sm uppercase tracking-wide text-atomic-ink';
+@endphp
 
-        <div class="mb-4 text-sm text-gray-600">
-            {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
-        </div>
+<x-auth-layout>
+  <x-slot name="title">Forgot your password?</x-slot>
 
-        <!-- Session Status -->
-        <x-auth-session-status class="mb-4" :status="session('status')" />
+  <x-auth.split
+    kicker="open 24 hours"
+    headline="Your marketing kitchen never closes."
+    footer="rendered in seconds, every time"
+  >
+    <h1 class="mt-10 font-display text-4xl tracking-tight text-atomic-ink sm:text-5xl">{{ __('Forgot your password?') }}</h1>
+    <p class="mt-3 text-lg text-atomic-ink/70">Type your email address. We will send you a link to choose a new password.</p>
 
-        <!-- Validation Errors -->
-        <x-auth-validation-errors class="mb-4" :errors="$errors" />
+    <x-auth-session-status class="mt-6" :status="session('status')" />
+    <x-auth-validation-errors class="mt-6" :errors="$errors" />
 
-        <form method="POST" action="{{ route('password.email') }}">
-            @csrf
+    <form method="POST" action="{{ route('password.email') }}" class="mt-8 space-y-6">
+      @csrf
 
-            <!-- Email Address -->
-            <div>
-                <x-label for="email" :value="__('Email')" />
+      <div>
+        <label for="email" class="{{ $labelClass }}">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="email" value="{{ old('email') }}" required autofocus class="{{ $inputClass }}">
+      </div>
 
-                <x-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            </div>
+      <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-full border-[3px] border-atomic-ink bg-atomic-coral-dk px-7 py-3.5 font-sans text-lg font-bold text-atomic-cream shadow-atomic transition hover:translate-x-[3px] hover:translate-y-[3px] hover:bg-atomic-coral-deep hover:shadow-[3px_3px_0_0_#211d1a] focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-atomic-ink">
+        {{ __('Email Password Reset Link') }}
+      </button>
+    </form>
 
-            <div class="flex items-center justify-end mt-4">
-                <x-button>
-                    {{ __('Email Password Reset Link') }}
-                </x-button>
-            </div>
-        </form>
-    </x-auth-card>
-</x-guest-layout>
+    <p class="mt-6 text-sm text-atomic-ink/70">
+      <a href="/login" class="font-bold text-atomic-coral-dk underline decoration-[3px] underline-offset-4 hover:text-atomic-coral">Back to sign in</a>
+    </p>
+
+    @if (\App\Support\Registration::isOpen())
+      <p class="mt-3 text-sm text-atomic-ink/70">
+        New here?
+        <a href="/register" class="font-bold text-atomic-coral-dk underline decoration-[3px] underline-offset-4 hover:text-atomic-coral">Create an account</a>
+      </p>
+    @endif
+  </x-auth.split>
+</x-auth-layout>

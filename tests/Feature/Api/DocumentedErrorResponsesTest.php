@@ -112,8 +112,8 @@ class DocumentedErrorResponsesTest extends TestCase
     }
 
     /**
-     * A route that finds its record with `firstOrFail()` answers with the
-     * message of `ModelNotFoundException`, which names the model class.
+     * A route that finds its record with `firstOrFail()` answers `Not Found`.
+     * Laravel shows the model class only when `app.debug` is true.
      */
     public function test_an_unknown_id_returns_the_documented_404()
     {
@@ -140,7 +140,7 @@ class DocumentedErrorResponsesTest extends TestCase
 
     /**
      * The middleware finds the form before the controller reads the signature,
-     * so an unknown form answers with the message of `ModelNotFoundException`.
+     * so an unknown form answers `Not Found`.
      */
     public function test_an_unknown_embedded_form_returns_the_documented_404()
     {

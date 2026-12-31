@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -268,6 +269,8 @@ class Template extends Model implements HasMedia
      * throws, the row stays as it was, and a retry of the same write renders
      * again. A save first and a render second left the new row with the old
      * preview, and the retry then found no change to render.
+     *
+     * A create uses this method too, so a failed create saves no template.
      */
     public function saveWithPreview(): void
     {
@@ -277,10 +280,14 @@ class Template extends Model implements HasMedia
             return;
         }
 
+        // The render runs outside of the transaction, because a browser render
+        // is slow and a transaction holds locks.
         $image = $this->renderPreview();
 
-        $this->save();
-        $this->storePreview($image);
+        DB::transaction(function () use ($image) {
+            $this->save();
+            $this->storePreview($image);
+        });
     }
 
     /**
@@ -377,6 +384,10 @@ class Template extends Model implements HasMedia
             'user_id' => Auth::id(),
             'company_id' => $this->company_id,
         ]);
+
+        // A create renders before its row exists, so the snap has no
+        // `template_id` from which to read the template.
+        $snap->setRelation('template', $this);
 
         $snap->addContent($snapBuilder->buildContent());
         $snap->addHead($snapBuilder->buildHead());

@@ -54,6 +54,19 @@ class ValidLayers implements ValidationRule
     ];
 
     /**
+     * Properties that the renderer writes as text. A list or an object here
+     * stops the render with an error, so the boundary refuses it.
+     */
+    private const TEXT_PROPERTIES = [
+        'textContent', 'backgroundImage', 'backgroundSize', 'zIndex', 'opacity',
+        'borderStyle', 'fontFamily', 'textAlignment',
+        'qrContent', 'qrContentType', 'barcodeContent',
+    ];
+
+    /** The renderer reads each of these fields of a `shadow`. */
+    private const SHADOW_FIELDS = ['x', 'y', 'blur', 'spread', 'color'];
+
+    /**
      * The CSS mix-blend-mode keyword allowlist (F2). The value lands in inline
      * CSS, so anything outside this set is rejected at the boundary.
      */
@@ -139,9 +152,14 @@ class ValidLayers implements ValidationRule
                         .'(hex, rgb()/rgba()/hsl()/hsla(), or a named color).'.self::HINT);
                 }
 
+                if (in_array($property['name'], self::TEXT_PROPERTIES, true)
+                    && is_array($property['value'])) {
+                    $fail("{$label} property `{$property['name']}` must be a string or a number, not a list or an object.".self::HINT);
+                }
+
                 if (in_array($property['name'], self::NUMERIC_PROPERTIES, true)
                     && $property['value'] !== null
-                    && ! preg_match('/^-?\d+(\.\d+)?(px|deg|%)?$/', (string) $property['value'])) {
+                    && (is_array($property['value']) || ! preg_match('/^-?\d+(\.\d+)?(px|deg|%)?$/', (string) $property['value']))) {
                     $fail("{$label} property `{$property['name']}` must be numeric (optionally with a px/deg/% unit).".self::HINT);
                 }
 
@@ -160,8 +178,40 @@ class ValidLayers implements ValidationRule
                     $fail("{$label} property `fontStyle` must be normal or italic.".self::HINT);
                 }
 
+                $this->validateStructuredValues($label, $property, $fail);
                 $this->validateNestedColors($label, $property, $fail);
             }
+        }
+    }
+
+    /**
+     * The properties whose value is an object. This refuses only a value that
+     * stops the render with an error.
+     */
+    private function validateStructuredValues(string $label, array $property, Closure $fail): void
+    {
+        $value = $property['value'];
+
+        if ($property['name'] === 'shadow') {
+            foreach (self::SHADOW_FIELDS as $field) {
+                if (! is_array($value) || ! array_key_exists($field, $value) || is_array($value[$field])) {
+                    $fail("{$label} property `shadow` must be an object with `x`, `y`, `blur`, `spread` and `color`.".self::HINT);
+
+                    return;
+                }
+            }
+        }
+
+        if ($property['name'] === 'backgroundGradientColor'
+            && is_array($value)
+            && ! is_array($value['steps'] ?? [])) {
+            $fail("{$label} property `backgroundGradientColor` must have a list in `steps`.".self::HINT);
+        }
+
+        if ($property['name'] === 'backgroundSvg'
+            && is_array($value)
+            && (is_array($value['design'] ?? null) || is_array($value['color'] ?? null))) {
+            $fail("{$label} property `backgroundSvg` must have a string in `design` and in `color`.".self::HINT);
         }
     }
 
@@ -177,7 +227,7 @@ class ValidLayers implements ValidationRule
         $colors = [];
 
         if ($property['name'] === 'backgroundGradientColor' && is_array($property['value'])) {
-            foreach ($property['value']['steps'] ?? [] as $step) {
+            foreach ((array) ($property['value']['steps'] ?? []) as $step) {
                 if (is_array($step) && array_key_exists('color', $step)) {
                     $colors[] = $step['color'];
                 }

@@ -21,9 +21,11 @@
   --color-atomic-cream: #f5ecd7;
   --color-atomic-ink: #211d1a;
   --color-atomic-aqua: #1fb5b8;
-  --color-atomic-aqua-dk: #0c7e85;
-  --color-atomic-coral: #f0573f;
-  --color-atomic-coral-dk: #c63d2a;
+  --color-atomic-aqua-dk: #0b777e;
+  --color-atomic-coral: #ef5138;
+  /* The background of buttons with cream text. Cream on atomic-coral is only 3:1. */
+  --color-atomic-coral-dk: #c13c29;
+  --color-atomic-coral-deep: #a83322;
   --color-atomic-mustard: #f2b134;
   --color-atomic-pink: #f4a9b8;
   --color-atomic-mint: #bfe3cf;

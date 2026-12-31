@@ -67,6 +67,34 @@ class SnapBuilderTest extends TestCase
         $this->assertStringNotContainsString('HIDEME', $content);
     }
 
+    // The editor gives a new id to a layer that repeats an id. The render finds
+    // a layer by its key, so the image must stay the same.
+    public function test_the_id_of_a_layer_does_not_change_the_render()
+    {
+        $render = function (string $secondId, string $thirdId): string {
+            $layers = [
+                ['id' => 'id-7', ...$this->makeLayer('one', [['name' => 'textContent', 'value' => 'ONE']])],
+                ['id' => $secondId, 'groupId' => 'group-1', ...$this->makeLayer('two', [['name' => 'textContent', 'value' => 'TWO']])],
+                ['id' => $thirdId, ...$this->makeLayer('three', [['name' => 'textContent', 'value' => 'THREE']])],
+            ];
+            $builder = (new SnapBuilder)
+                ->setLayers($this->makeLayers($layers))
+                ->setGroups(json_encode([['id' => 'group-1', 'visible' => false]]))
+                ->setWidth(1080)
+                ->setHeight(1080)
+                ->withVariables([['layer' => 'three', 'text' => 'CHANGED']]);
+
+            return $builder->buildHead().$builder->buildContent();
+        };
+
+        $repeated = $render('id-7', 'id-7');
+
+        $this->assertSame($repeated, $render('id-8', 'id-9'));
+        $this->assertStringContainsString('ONE', $repeated);
+        $this->assertStringContainsString('CHANGED', $repeated);
+        $this->assertStringNotContainsString('TWO', $repeated);
+    }
+
     public function test_layer_without_hidden_variant_is_rendered_with_overwrite()
     {
         $layers = $this->makeLayers([

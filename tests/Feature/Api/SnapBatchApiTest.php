@@ -281,6 +281,64 @@ class SnapBatchApiTest extends TestCase
             ->assertJsonValidationErrors('items');
     }
 
+    /**
+     * An item with no fields renders the template with its own values. The
+     * validator drops such an item from its result, so the batch lost it.
+     */
+    public function test_an_empty_item_is_one_snap_and_keeps_its_place()
+    {
+        Bus::fake();
+        [$user, $token] = $this->createApiUser();
+        $template = $this->template($user);
+
+        $this->createBatch($token, ['template_id' => $template->uuid, 'items' => [new \stdClass]])
+            ->assertStatus(202)
+            ->assertJsonPath('total_rows', 1);
+
+        $this->createBatch($token, [
+            'template_id' => $template->uuid,
+            'items' => [['identifier' => 'first'], new \stdClass, ['note' => 'unknown field'], ['identifier' => 'last']],
+        ])->assertStatus(202)->assertJsonPath('total_rows', 4);
+
+        $this->assertSame(
+            ['item_1', 'first', 'item_2', 'item_3', 'last'],
+            Snap::query()->orderBy('id')->pluck('identifier')->all()
+        );
+    }
+
+    public function test_an_empty_item_with_the_key_of_a_snap_gets_the_documented_conflict()
+    {
+        $this->app->bind(SnapRenderer::class, FakeRenderer::class);
+        [$user, $token] = $this->createApiUser();
+        $template = $this->template($user);
+
+        $this->asApi($token)
+            ->postJson('/api/v1/snaps', ['template_id' => $template->uuid, 'idempotency_key' => 'one-key'])
+            ->assertStatus(201);
+
+        $this->createBatch($token, ['template_id' => $template->uuid, 'items' => [new \stdClass], 'idempotency_key' => 'one-key'])
+            ->assertStatus(409)
+            ->assertJsonPath('code', 'idempotency_key_belongs_to_snap');
+    }
+
+    public function test_an_item_or_a_variant_that_is_not_an_object_gets_a_422_that_names_it()
+    {
+        [$user, $token] = $this->createApiUser();
+        $template = $this->template($user);
+
+        foreach ([
+            'items.0' => ['a'],
+            'items.1' => [['identifier' => 'first'], null],
+            'items.0.variants.0' => [['variants' => ['headline']]],
+        ] as $field => $items) {
+            $this->createBatch($token, ['template_id' => $template->uuid, 'items' => $items])
+                ->assertStatus(422)
+                ->assertJsonValidationErrors($field);
+        }
+
+        $this->assertSame(0, Snap::count());
+    }
+
     public function test_an_internal_webhook_url_is_refused()
     {
         Bus::fake();

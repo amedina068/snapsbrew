@@ -8,6 +8,7 @@
   import { toRefs, watch } from 'vue'
   import { onMounted } from 'vue'
   import Pickr from '@simonwep/pickr'
+  import uniqueId from '../libs/uniqueId'
   import '@simonwep/pickr/dist/themes/nano.min.css'
 
   const props = defineProps({
@@ -18,7 +19,7 @@
   })
   const emit = defineEmits(['change'])
 
-  const id = `picker-${parseInt(Math.random() * 1000)}`
+  const id = uniqueId('picker')
   const { value } =  toRefs(props)
 
   let pickr = null

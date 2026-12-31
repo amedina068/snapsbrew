@@ -39,7 +39,7 @@
         <form class="mt-3" action="/templates" method="POST">
           @csrf
           <input type="hidden" value="{{ $template->id }}" name="template_id">
-          <x-ui.button size="sm" variant="secondary" class="w-full" aria-label="Use {{ $template->title }}">Use this</x-ui.button>
+          <x-ui.button size="sm" variant="secondary" class="w-full" aria-label="Use this template: {{ $template->title }}">Use this</x-ui.button>
         </form>
       </article>
     @endforeach
