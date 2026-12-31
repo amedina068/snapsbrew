@@ -26,6 +26,7 @@ This file lists the changes to the code for each release. The release notes for 
 
 ### Fixed
 
+- `snapsbrew:status` shows the version of the Docker image, for example `0.2.0`. Before, it showed `dev`. An image that you build from a clone shows `dev`. In the image, `SNAPSBREW_VERSION` selects only the image tag of `docker-compose.image.yml`.
 - A company that has active users always keeps an active owner. **Admin > Users** refuses to deactivate the last active owner of such a company. **Account > Users** refuses to make the last active owner a member. A deactivated owner does not count as an owner for these rules.
 - The `company_role` migration skips a deactivated founder. It makes the active user with the lowest id the owner. A delete of the last owner also makes the oldest active user the owner.
 

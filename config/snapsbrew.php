@@ -140,11 +140,14 @@ return [
     | Version
     |--------------------------------------------------------------------------
     |
-    | The release of this instance. The Docker image sets SNAPSBREW_VERSION at
-    | build time. `snapsbrew:status` and the instance-admin MCP server show it.
+    | The release of this instance. The Docker image sets APP_VERSION at build
+    | time. `snapsbrew:status` and the instance-admin MCP server show it. An
+    | install without the image can set SNAPSBREW_VERSION. In the image,
+    | APP_VERSION wins, because docker-compose.image.yml uses SNAPSBREW_VERSION
+    | for the image tag, and that value can be "latest".
     |
     */
 
-    'version' => env('SNAPSBREW_VERSION', 'dev'),
+    'version' => env('APP_VERSION') ?: env('SNAPSBREW_VERSION') ?: 'dev',
 
 ];
