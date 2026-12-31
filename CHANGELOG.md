@@ -27,6 +27,7 @@ This file lists the changes to the code for each release. The release notes for 
 ### Fixed
 
 - A company that has active users always keeps an active owner. **Admin > Users** refuses to deactivate the last active owner of such a company. **Account > Users** refuses to make the last active owner a member. A deactivated owner does not count as an owner for these rules.
+- On SQLite, the public templates "Atomic Diner" and "[Onboarding] Showcase" show the symbols `✦`, `·` and `—`. Before, they showed the codes, for example `\u2726`. A migration corrects the templates and the copies that still have the original text. It does not change a version that a person published.
 - The `company_role` migration skips a deactivated founder. It makes the active user with the lowest id the owner. A delete of the last owner also makes the oldest active user the owner.
 
 - `snapsbrew:doctor --fix --json` keeps its output one JSON object when it creates the `public/storage` link or the Passport keys. Before, a caller that ran the command in the same process with `Artisan::call()` read the line of `storage:link` instead of the JSON object. The repair now runs `storage:link` and `passport:keys` with no output.
