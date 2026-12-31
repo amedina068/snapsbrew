@@ -45,6 +45,38 @@ class TemplateApiTest extends TestCase
         $response->assertJsonCount(3, 'data');
     }
 
+    public function test_the_cursor_reads_each_template_one_time()
+    {
+        [$user, $token] = $this->createApiUser();
+        $templates = Template::factory()->count(33)->create(['user_id' => $user->id, 'company_id' => $user->company_id]);
+        $seen = [];
+        $sizes = [];
+        $cursor = null;
+
+        do {
+            $page = $this->withToken($token)
+                ->getJson('/api/v1/templates'.($cursor === null ? '' : '?cursor='.$cursor))
+                ->assertOk();
+
+            foreach ($page->json('data') as $template) {
+                $this->assertSame(['uuid', 'title', 'width', 'height', 'layers', 'created_at'], array_keys($template));
+                $seen[] = $template['uuid'];
+            }
+
+            $sizes[] = count($page->json('data'));
+            $cursor = $page->json('meta.next_cursor');
+        } while ($cursor !== null && count($sizes) < 5);
+
+        $this->assertSame([15, 15, 3], $sizes);
+        $this->assertSame($templates->pluck('uuid')->all(), $seen);
+
+        // The previous cursor of the last page leads back to the second page.
+        $this->withToken($token)
+            ->getJson('/api/v1/templates?cursor='.$page->json('meta.previous_cursor'))
+            ->assertOk()
+            ->assertJsonPath('data.0.uuid', $templates[15]->uuid);
+    }
+
     public function test_list_templates_only_shows_own_company()
     {
         [$user, $token] = $this->createApiUser();

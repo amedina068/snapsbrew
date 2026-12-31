@@ -24,10 +24,14 @@ class TemplateController extends Controller
 
         $templates = Template::query()
             ->where('company_id', Auth::user()->company_id)
-            ->select('uuid', 'title', 'width', 'height', 'layers', 'created_at')
+            // The cursor reads `id`. Without it, the cursor of the next page
+            // holds a null and that page fails. The response does not show it.
+            ->select('id', 'uuid', 'title', 'width', 'height', 'layers', 'created_at')
+            ->orderBy('id')
             ->cursorPaginate();
 
         foreach ($templates->items() as $template) {
+            $template->makeHidden('id');
             $template->setAttribute(
                 'layers',
                 (new TemplateLayerParser(json_decode($template->layers, true)))->parse()
