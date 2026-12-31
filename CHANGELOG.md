@@ -29,6 +29,7 @@ This file lists the changes to the code for each release. The release notes for 
 
 ### Fixed
 
+- A form opens when a layer of its template has no `type`. The API accepts such a layer, but the form pages and the form submit answered `500`. The properties of the layer now give the type: `textContent` is a text field, `backgroundImage` is an image field and `backgroundColor` is a color field.
 - `snapsbrew:status` shows the version of the Docker image, for example `0.2.0`. Before, it showed `dev`. An image that you build from a clone shows `dev`. In the image, `SNAPSBREW_VERSION` selects only the image tag of `docker-compose.image.yml`.
 - A company that has active users always keeps an active owner. **Admin > Users** refuses to deactivate the last active owner of such a company. **Account > Users** refuses to make the last active owner a member. A deactivated owner does not count as an owner for these rules.
 - The API refuses a JSON body that it cannot read. It answers `400` with the code `invalid_json` and changes nothing. Before, it read broken JSON as an empty body, and `POST /v1/templates/{uuid}/tags` then removed all the tags of the template with a `200`.
