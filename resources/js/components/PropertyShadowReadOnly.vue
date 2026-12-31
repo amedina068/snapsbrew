@@ -24,8 +24,8 @@
   import { useStore } from 'vuex'
   const store = useStore()
   const layer = computed(() => store.state.selectedLayer)
-  const layerHasShadow = computed(() => Object.keys(store.getters.property(layer.value.id, 'shadow-sm')).length)
-  const shadow = computed(() => store.getters.property(layer.value.id, 'shadow-sm').value)
+  const layerHasShadow = computed(() => Object.keys(store.getters.property(layer.value.id, 'shadow')).length)
+  const shadow = computed(() => store.getters.property(layer.value.id, 'shadow').value)
   const shadowX = computed(() => shadow.value ? shadow.value.x : null)
   const shadowY = computed(() => shadow.value ? shadow.value.y : null)
   const shadowBlur = computed(() => shadow.value ? shadow.value.blur : null)

@@ -84,4 +84,23 @@ describe('LayersImporter', () => {
     expect(new LayersImporter(null).import()).toEqual([])
     expect(new LayersImporter({ key: 'x' }).import()).toEqual([])
   })
+
+  it('gives a shadow that an older editor saved the names that the renderer reads', () => {
+    const [layer] = new LayersImporter([
+      { key: 'box', properties: [{ name: 'shadow-sm', value: { x: 0, y: 4, blur: 6, 'blur-sm': '20', spread: 1, color: '#000000' } }] },
+    ]).import()
+
+    expect(countOf(layer, 'shadow-sm')).toBe(0)
+    expect(valueOf(layer, 'shadow')).toEqual({ x: 0, y: 4, blur: '20', spread: 1, color: '#000000' })
+  })
+
+  it('keeps the shadow that renders when a layer has both names', () => {
+    const shadow = { x: 1, y: 1, blur: 1, spread: 1, color: '#ff0000' }
+    const [layer] = new LayersImporter([
+      { key: 'box', properties: [{ name: 'shadow', value: shadow }, { name: 'shadow-sm', value: { ...shadow, x: 9 } }] },
+    ]).import()
+
+    expect(countOf(layer, 'shadow-sm')).toBe(0)
+    expect(valueOf(layer, 'shadow')).toEqual(shadow)
+  })
 })

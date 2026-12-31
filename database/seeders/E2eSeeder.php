@@ -22,6 +22,8 @@ class E2eSeeder extends Seeder
 
     public const OWN_TEMPLATE_TITLE = 'E2E Seeded Template';
 
+    public const EDITOR_TEMPLATE_TITLE = 'E2E Editor Template';
+
     public function run(): void
     {
         if (! app()->environment(['local', 'testing', 'e2e'])) {
@@ -36,6 +38,17 @@ class E2eSeeder extends Seeder
             'name' => 'E2E Tester',
             'email' => self::USER_EMAIL,
             'company_id' => $company->id,
+        ]);
+
+        // The editor spec types in these two layers. They do not overlap, so a
+        // click on the canvas always reaches the layer that it names.
+        Template::factory()->custom(600, 380)->withLayers([
+            $this->textLayer('headline', 'First text', 60),
+            $this->textLayer('subtitle', 'Second text', 220),
+        ])->create([
+            'user_id' => $user->id,
+            'company_id' => $company->id,
+            'title' => self::EDITOR_TEMPLATE_TITLE,
         ]);
 
         // A starting template has no user. The "New template" page lists it.
@@ -54,5 +67,20 @@ class E2eSeeder extends Seeder
             'width' => 1080,
             'height' => 1080,
         ]);
+    }
+
+    private function textLayer(string $key, string $text, int $positionY): array
+    {
+        return [
+            'key' => $key,
+            'properties' => [
+                ['name' => 'textContent', 'value' => $text],
+                ['name' => 'fontSize', 'value' => 30],
+                ['name' => 'width', 'value' => 400],
+                ['name' => 'height', 'value' => 60],
+                ['name' => 'positionX', 'value' => 60],
+                ['name' => 'positionY', 'value' => $positionY],
+            ],
+        ];
     }
 }

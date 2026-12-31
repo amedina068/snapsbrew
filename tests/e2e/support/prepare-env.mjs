@@ -14,6 +14,8 @@ import { fileURLToPath } from 'node:url'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 const port = process.env.E2E_PORT ?? '8787'
 const appUrl = `http://127.0.0.1:${port}`
+// Nothing listens here, except while editor.spec.ts runs its fake renderer.
+const rendererPort = process.env.E2E_RENDERER_PORT ?? String(Number(port) + 10)
 // The database goes to the temp directory. Each migration syncs the file to
 // disk, and on a copy-on-write disk (btrfs) migrate:fresh then takes minutes
 // instead of seconds. The hash of the checkout path keeps worktrees apart.
@@ -43,11 +45,12 @@ const overrides = {
   SESSION_DRIVER: 'file',
   MAIL_MAILER: 'array',
   MEDIA_DISK: 'public',
-  // No browserless service runs in the suite. A render fails at once on the
-  // discard port, and no local Chrome starts.
+  // No browserless service runs in the suite. A render fails at once on a port
+  // that nothing uses, and no local Chrome starts.
   RENDER_DRIVER: 'browserless',
-  BROWSERLESS_URL: 'http://127.0.0.1:9',
+  BROWSERLESS_URL: `http://127.0.0.1:${rendererPort}`,
   BROWSERLESS_TOKEN: '',
+  RENDER_FONT_DOWNLOADS: 'false',
   REGISTRATION_ENABLED: 'true',
   MCP_ENABLED: 'false',
   SNAPSBREW_FREE_TOOLS_ENABLED: 'false',

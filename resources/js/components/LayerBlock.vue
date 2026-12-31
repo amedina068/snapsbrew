@@ -1,5 +1,5 @@
 <template>
-    <div @mousedown.native="selectLayer" ref="layerBlock" :style="{...styles}" class="bg-cover bg-no-repeat absolute w-full h-full">
+    <div @mousedown="handleMousedown" ref="layerBlock" :style="{...styles}" class="bg-cover bg-no-repeat absolute w-full h-full">
       <div :class="[ selected ? 'border-dashed border-gray-300' : 'border-transparent', 'border w-full h-full relative' ]">
         <div
           v-if="selected"
@@ -455,12 +455,15 @@
   const fontSize = computed(() => store.getters.property(layer.value.id, 'fontSize').value)
   const fontFamily = computed(() => store.getters.property(layer.value.id, 'fontFamily').value)
   const fontColor = computed(() => store.getters.property(layer.value.id, 'fontColor').value)
+  const fontWeight = computed(() => store.getters.property(layer.value.id, 'fontWeight').value)
+  const fontStyle = computed(() => store.getters.property(layer.value.id, 'fontStyle').value)
+  const letterSpacing = computed(() => store.getters.property(layer.value.id, 'letterSpacing').value)
   const textAlignment = computed(() => store.getters.property(layer.value.id, 'textAlignment').value)
   const lineHeight = computed(() => (store.getters.property(layer.value.id, 'lineHeight').value ?? 1.2 * fontSize.value))
   const borderRadiusLeftTop = computed(() => store.getters.property(layer.value.id, 'borderRadiusLeftTop').value)
   const borderRadiusRightTop = computed(() => store.getters.property(layer.value.id, 'borderRadiusRightTop').value)
   const borderRadiusLeftBottom = computed(() => store.getters.property(layer.value.id, 'borderRadiusLeftBottom').value)
-  const shadow = computed(() => store.getters.property(layer.value.id, 'shadow-sm').value)
+  const shadow = computed(() => store.getters.property(layer.value.id, 'shadow').value)
   const borderStyle = computed(() => store.getters.property(layer.value.id, 'borderStyle').value)
   const borderWidth = computed(() => store.getters.property(layer.value.id, 'borderWidth').value)
   const borderColor = computed(() => store.getters.property(layer.value.id, 'borderColor').value)
@@ -483,7 +486,7 @@
   })
 
   const FILTER_SPECS = [
-    { name: 'filterBlur', fn: 'blur-sm', unit: 'px', identity: 0 },
+    { name: 'filterBlur', fn: 'blur', unit: 'px', identity: 0 },
     { name: 'filterBrightness', fn: 'brightness', unit: '', identity: 1 },
     { name: 'filterContrast', fn: 'contrast', unit: '', identity: 1 },
     { name: 'filterSaturate', fn: 'saturate', unit: '', identity: 1 },
@@ -607,6 +610,9 @@
     boxShadow: shadow.value ? `${calculatedZoom.value * shadow.value.x}px ${calculatedZoom.value * shadow.value.y}px ${calculatedZoom.value * shadow.value.blur}px ${calculatedZoom.value * shadow.value.spread}px ${shadow.value.color}` : '',
     fontSize: `${calculatedZoom.value * fontSize.value}px`,
     fontFamily: fontFamily.value,
+    fontWeight: fontWeight.value,
+    fontStyle: fontStyle.value,
+    letterSpacing: letterSpacing.value ? `${calculatedZoom.value * letterSpacing.value}px` : undefined,
     lineHeight: `${calculatedZoom.value * lineHeight.value}px`,
     transform: computedTransform.value || undefined,
     filter: computedFilter.value || undefined,
@@ -627,4 +633,12 @@
   }))
 
   const selectLayer = () => selected.value ? null : store.commit('selectLayer', layer.value.id)
+
+  // The drag listener calls preventDefault(), so a click on the canvas does not
+  // take the focus from an inspector field. The field sends its edit on blur.
+  // Without this blur, the edit goes to the layer that the click selects.
+  const handleMousedown = () => {
+    document.activeElement?.blur()
+    selectLayer()
+  }
 </script>
