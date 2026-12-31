@@ -3301,7 +3301,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n  \"message\": \"No query results for model [App\\\\Models\\\\Template].\"\n}",
+                            "body": "{\n  \"message\": \"Not Found\"\n}",
                             "cookie": [],
                             "_postman_previewlanguage": "json"
                         },
@@ -3681,7 +3681,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n  \"message\": \"No query results for model [App\\\\Models\\\\Template].\"\n}",
+                            "body": "{\n  \"message\": \"Not Found\"\n}",
                             "cookie": [],
                             "_postman_previewlanguage": "json"
                         },
@@ -4131,7 +4131,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n  \"message\": \"No query results for model [App\\\\Models\\\\Template].\"\n}",
+                            "body": "{\n  \"message\": \"Not Found\"\n}",
                             "cookie": [],
                             "_postman_previewlanguage": "json"
                         },
@@ -4451,7 +4451,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n  \"message\": \"No query results for model [App\\\\Models\\\\Template].\"\n}",
+                            "body": "{\n  \"message\": \"Not Found\"\n}",
                             "cookie": [],
                             "_postman_previewlanguage": "json"
                         },
@@ -4778,7 +4778,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n  \"message\": \"No query results for model [App\\\\Models\\\\Template].\"\n}",
+                            "body": "{\n  \"message\": \"Not Found\"\n}",
                             "cookie": [],
                             "_postman_previewlanguage": "json"
                         },
@@ -5164,7 +5164,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n  \"message\": \"No query results for model [App\\\\Models\\\\Template].\"\n}",
+                            "body": "{\n  \"message\": \"Not Found\"\n}",
                             "cookie": [],
                             "_postman_previewlanguage": "json"
                         },
@@ -5687,7 +5687,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n  \"message\": \"No query results for model [App\\\\Models\\\\Template].\"\n}",
+                            "body": "{\n  \"message\": \"Not Found\"\n}",
                             "cookie": [],
                             "_postman_previewlanguage": "json"
                         },
@@ -6150,7 +6150,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n  \"message\": \"No query results for model [App\\\\Models\\\\Template].\"\n}",
+                            "body": "{\n  \"message\": \"Not Found\"\n}",
                             "cookie": [],
                             "_postman_previewlanguage": "json"
                         },
@@ -7699,7 +7699,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n  \"message\": \"No query results for model [App\\\\Models\\\\Screenshot].\"\n}",
+                            "body": "{\n  \"message\": \"Not Found\"\n}",
                             "cookie": [],
                             "_postman_previewlanguage": "json"
                         },
@@ -9659,7 +9659,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n  \"message\": \"No query results for model [App\\\\Models\\\\Template].\"\n}",
+                            "body": "{\n  \"message\": \"Not Found\"\n}",
                             "cookie": [],
                             "_postman_previewlanguage": "json"
                         },
@@ -10056,7 +10056,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n  \"message\": \"No query results for model [App\\\\Models\\\\Template].\"\n}",
+                            "body": "{\n  \"message\": \"Not Found\"\n}",
                             "cookie": [],
                             "_postman_previewlanguage": "json"
                         },
@@ -11497,7 +11497,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n  \"message\": \"No query results for model [App\\\\Models\\\\Template].\"\n}",
+                            "body": "{\n  \"message\": \"Not Found\"\n}",
                             "cookie": [],
                             "_postman_previewlanguage": "json"
                         },
@@ -11882,7 +11882,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n  \"message\": \"No query results for model [App\\\\Models\\\\Form].\"\n}",
+                            "body": "{\n  \"message\": \"Not Found\"\n}",
                             "cookie": [],
                             "_postman_previewlanguage": "json"
                         },

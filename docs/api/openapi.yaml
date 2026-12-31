@@ -1168,7 +1168,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                message: 'No query results for model [App\Models\Template].'
+                message: 'Not Found'
         429:
           description: 'Rate limit exceeded. Wait the number of seconds in `Retry-After`, then send the request again.'
           headers:
@@ -1314,7 +1314,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                message: 'No query results for model [App\Models\Template].'
+                message: 'Not Found'
         409:
           description: 'The template uses the v2 editor document. This route cannot edit it. Use PATCH or PUT /v1/templates/{templateUuid}/document. Nothing was saved.'
           content:
@@ -1421,7 +1421,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                message: 'No query results for model [App\Models\Template].'
+                message: 'Not Found'
         429:
           description: 'Rate limit exceeded. Wait the number of seconds in `Retry-After`, then send the request again.'
           headers:
@@ -1505,7 +1505,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                message: 'No query results for model [App\Models\Template].'
+                message: 'Not Found'
         429:
           description: 'Rate limit exceeded. Wait the number of seconds in `Retry-After`, then send the request again.'
           headers:
@@ -1594,7 +1594,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                message: 'No query results for model [App\Models\Template].'
+                message: 'Not Found'
         429:
           description: 'Rate limit exceeded. Wait the number of seconds in `Retry-After`, then send the request again.'
           headers:
@@ -1731,7 +1731,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                message: 'No query results for model [App\Models\Template].'
+                message: 'Not Found'
         409:
           description: 'The stored revision moved. Nothing was saved.'
           content:
@@ -1863,7 +1863,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                message: 'No query results for model [App\Models\Template].'
+                message: 'Not Found'
         409:
           description: 'The stored revision moved. Nothing was saved.'
           content:
@@ -1971,7 +1971,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                message: 'No query results for model [App\Models\Template].'
+                message: 'Not Found'
         429:
           description: 'Rate limit exceeded. Wait the number of seconds in `Retry-After`, then send the request again.'
           headers:
@@ -2465,7 +2465,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                message: 'No query results for model [App\Models\Screenshot].'
+                message: 'Not Found'
         429:
           description: 'Rate limit exceeded. Wait the number of seconds in `Retry-After`, then send the request again.'
           headers:
@@ -3196,7 +3196,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                message: 'No query results for model [App\Models\Template].'
+                message: 'Not Found'
         422:
           description: 'Validation failed, for example an image_url that is not public.'
           content:
@@ -3299,7 +3299,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                message: 'No query results for model [App\Models\Template].'
+                message: 'Not Found'
         422:
           description: 'Validation failed.'
           content:
@@ -3678,7 +3678,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                message: 'No query results for model [App\Models\Template].'
+                message: 'Not Found'
         422:
           description: 'A tag ID is invalid or not yours.'
           content:
@@ -3785,7 +3785,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                message: 'No query results for model [App\Models\Form].'
+                message: 'Not Found'
         422:
           description: 'Collection form has no templates configured, or a layer value fails validation.'
           content:
