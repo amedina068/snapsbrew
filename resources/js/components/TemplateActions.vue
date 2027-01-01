@@ -54,6 +54,7 @@
     // Never persist a template with invalid layer content (e.g. a barcode whose
     // value doesn't match its symbology) — it would render broken.
     if (hasInvalidLayers.value) {
+      sessionEnded.value = false
       saveError.value = invalidLayersMessage
       return Promise.reject(new Error('invalid-layers'))
     }
