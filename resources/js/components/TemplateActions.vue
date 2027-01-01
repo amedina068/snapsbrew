@@ -5,7 +5,7 @@
       :disabled="hasInvalidLayers || loading"
       :aria-disabled="hasInvalidLayers.toString()"
       :aria-busy="loading.toString()"
-      :title="hasInvalidLayers ? 'Fix the highlighted layer before saving (a barcode value is invalid).' : null"
+      :title="hasInvalidLayers ? invalidLayersMessage : null"
       @click.prevent="save"
     >
       <span v-if="loading" class="size-4 animate-spin rounded-full border-2 border-indigo-200 border-t-indigo-600" aria-hidden="true"></span>
@@ -35,6 +35,7 @@
   const layers = computed(() => store.state.layers)
   const groups = computed(() => store.state.groups)
   const hasInvalidLayers = computed(() => store.getters.hasInvalidLayers)
+  const invalidLayersMessage = 'Fix the highlighted layer before saving (a barcode value is invalid).'
   const templateId = computed(() => store.state.templateId)
   const isOwner = computed(() => store.state.isOwner)
   const layoutWidth = computed(() => store.state.layoutWidth)
@@ -53,6 +54,8 @@
     // Never persist a template with invalid layer content (e.g. a barcode whose
     // value doesn't match its symbology) — it would render broken.
     if (hasInvalidLayers.value) {
+      sessionEnded.value = false
+      saveError.value = invalidLayersMessage
       return Promise.reject(new Error('invalid-layers'))
     }
     if (toggleLoading) {

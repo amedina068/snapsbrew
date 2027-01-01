@@ -6,8 +6,8 @@ import TemplateActions from '../../../resources/js/components/TemplateActions.vu
 const saveWith = async patch => {
   vi.stubGlobal('axios', { patch })
   const store = createStore({
-    state: { templateId: 7, isDirty: true, layers: [], groups: [], layoutTitle: 'Card', layoutWidth: 10, layoutHeight: 10 },
-    getters: { hasInvalidLayers: () => false },
+    state: { invalid: false, templateId: 7, isDirty: true, layers: [], groups: [], layoutTitle: 'Card', layoutWidth: 10, layoutHeight: 10 },
+    getters: { hasInvalidLayers: state => state.invalid },
     mutations: { setDirty: (state, value) => state.isDirty = value },
   })
   const wrapper = mount(TemplateActions, { global: { plugins: [store] } })
@@ -48,6 +48,16 @@ describe('TemplateActions', () => {
     const wrapper = await saveWith(vi.fn().mockRejectedValue(failure(500)))
 
     expect(wrapper.get('[role="alert"]').text()).toBe('The template is not saved. Try again.')
+    expect(wrapper.find('[role="alert"] a').exists()).toBe(false)
+  })
+
+  it('has no link to sign in when a layer is invalid after the session ended', async () => {
+    const wrapper = await saveWith(vi.fn().mockRejectedValue(failure(419)))
+    wrapper.vm.$store.state.invalid = true
+    window.emitter.on.mock.calls.find(([name]) => name === 'editor:request-save')?.[1]()
+    await flushPromises()
+
+    expect(wrapper.get('[role="alert"]').text()).toBe('Fix the highlighted layer before saving (a barcode value is invalid).')
     expect(wrapper.find('[role="alert"] a').exists()).toBe(false)
   })
 })

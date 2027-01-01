@@ -167,16 +167,44 @@
       .catch(() => error.value = 'Could not load version history.')
   }
 
-  const publish = () => {
-    if (! confirm('Publish this template? Live API renders will switch to this version; in-flight renders keep the previous one.')) {
+  // Publish reads the saved template, so save the edits first. TemplateActions
+  // does the save and answers with one of the two events.
+  const saveEdits = () => new Promise(resolve => {
+    const answer = saved => {
+      window.emitter.off('editor:saved', onSaved)
+      window.emitter.off('editor:save-failed', onFailed)
+      resolve(saved)
+    }
+    const onSaved = () => answer(true)
+    const onFailed = () => answer(false)
+
+    window.emitter.on('editor:saved', onSaved)
+    window.emitter.on('editor:save-failed', onFailed)
+    window.emitter.emit('editor:request-save')
+  })
+
+  const publish = async () => {
+    const saveNote = store.state.isDirty ? ' Your unsaved changes are saved first.' : ''
+
+    if (! confirm(`Publish this template? Live API renders will switch to this version; in-flight renders keep the previous one.${saveNote}`)) {
       return
     }
     error.value = ''
     publishing.value = true
-    axios.post(`/templates/${templateId.value}/publish`)
-      .then(() => load())
-      .catch(() => error.value = 'Publish failed. Please try again.')
-      .finally(() => publishing.value = false)
+
+    try {
+      if (store.state.isDirty && ! await saveEdits()) {
+        error.value = 'Not published, because your changes are not saved.'
+        return
+      }
+
+      await axios.post(`/templates/${templateId.value}/publish`)
+      await load()
+    } catch {
+      error.value = 'Publish failed. Please try again.'
+    } finally {
+      publishing.value = false
+    }
   }
 
   const revert = version => {

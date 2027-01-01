@@ -232,3 +232,44 @@ test('a save after the session ended asks to sign in, and then keeps the work', 
   await reload(page)
   expect(await layerText(page, 'headline')).toBe('Typed before the session ended')
 })
+
+test('Publish saves the edits first, and does not publish when the save fails', async ({ page }) => {
+  const publishes: string[] = []
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && request.url().endsWith('/publish')) publishes.push(request.url())
+  })
+  const questions: string[] = []
+  page.on('dialog', async (dialog) => {
+    questions.push(dialog.message())
+    await dialog.accept()
+  })
+  const publish = page.getByRole('button', { name: 'Publish', exact: true })
+
+  await page.route('**/api/v1/templates/*', (route) => route.fulfill({ status: 500, json: {} }))
+  await selectLayer(page, 'headline')
+  await typeText(page, 'Published with one click')
+  await publish.click()
+  await expect(page.getByText('Not published, because your changes are not saved.')).toBeVisible()
+  expect(publishes).toHaveLength(0)
+
+  await page.unroute('**/api/v1/templates/*')
+  const published = page.waitForResponse((response) => response.url().endsWith('/publish'))
+  await publish.click()
+  expect((await published).ok()).toBe(true)
+  expect(questions).toHaveLength(2)
+  expect(questions[1]).toContain('Your unsaved changes are saved first.')
+
+  // Publish a second text. Then a revert loads the text of the first version.
+  await selectLayer(page, 'headline')
+  await typeText(page, 'The second version')
+  await publish.click()
+  await expect(page.getByText('Live v2')).toBeVisible()
+  await page.getByRole('button', { name: 'History' }).click()
+  const reverted = page.waitForResponse((response) => response.url().endsWith('/revert'))
+  const loaded = page.waitForEvent('load')
+  await page.getByRole('button', { name: 'Revert' }).click()
+  expect((await reverted).ok()).toBe(true)
+  await loaded
+  await waitForVue(page)
+  expect(await layerText(page, 'headline')).toBe('Published with one click')
+})
