@@ -8,6 +8,10 @@ This file lists the changes to the code for each release. The release notes for 
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-31
+
+This version needs no change in the configuration, and it has no migration.
+
 ### Fixed
 
 - If your session ended, **Save** in the template editor says it and has a link to sign in in a new tab. After you sign in, the same page saves your changes. Before, it said only "Try again", and each new try failed.
@@ -211,6 +215,7 @@ The first public release.
 - The Fortify routes that had no limit now have one. A reset link request allows 5 each minute for each IP and 5 each hour for each email. A password reset allows 5 each minute for each IP. A sign-up allows 5 each minute and 20 each day for each IP. The password confirmation and the password change allow 5 each minute for each user. A request over a limit gets 429.
 - A failed Browserless render no longer writes `BROWSERLESS_TOKEN` to the log. The demo `DatabaseSeeder`, which creates users with a public password, refuses to run when `APP_ENV=production`, also with `--force`.
 
-[Unreleased]: https://github.com/amedina068/snapsbrew/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/amedina068/snapsbrew/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/amedina068/snapsbrew/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/amedina068/snapsbrew/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/amedina068/snapsbrew/releases/tag/v0.1.0
