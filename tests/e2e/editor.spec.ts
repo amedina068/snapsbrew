@@ -210,3 +210,25 @@ test('a layer that the person adds after a removal does not block the save', asy
   await save(page)
   expect(renderer.lastHtml()).toContain('Added last')
 })
+
+test('a save after the session ended asks to sign in, and then keeps the work', async ({ page, context }) => {
+  await selectLayer(page, 'headline')
+  await typeText(page, 'Typed before the session ended')
+  await context.clearCookies()
+
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page.getByRole('alert')).toContainText('Your session ended, so your changes are not saved.')
+
+  const opened = context.waitForEvent('page')
+  await page.getByRole('link', { name: 'Sign in in a new tab' }).click()
+  const tab = await opened
+  await expect(tab).toHaveURL(/\/login$/)
+  await signIn(tab)
+  await expect(tab).toHaveURL(/\/dashboard$/)
+  await tab.close()
+
+  await save(page)
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await reload(page)
+  expect(await layerText(page, 'headline')).toBe('Typed before the session ended')
+})
